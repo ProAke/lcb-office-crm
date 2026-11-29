@@ -6,6 +6,12 @@
 
 ก่อนหน้านี้การสรุปว่าไม่มีซอร์ส PHP อ้างอิงได้จำกัดเฉพาะ checkout นี้ และไม่ได้สำรวจ repository `lcb-phpweb` ให้ครบ เป็นข้อผิดพลาดในการค้นหาที่แก้ไขแล้ว
 
+## หลักฐาน schema ที่ผู้ใช้ตรวจบนเซิร์ฟเวอร์
+
+ภาพ phpMyAdmin แท็บ Structure ของ `tb_admin_user` แสดง `ID` int primary key auto increment, `USERNAME` varchar(100) NOT NULL, `PASSWORD` varchar(255) NOT NULL, `FULLNAME` varchar(255) nullable, `STATUS` int nullable ค่าเริ่มต้น 1 และ `LEVEL` varchar(50) nullable ค่าเริ่มต้น `user` โดย `USERNAME` มีสัญลักษณ์ index แต่ภาพนี้เพียงอย่างเดียวไม่ยืนยันว่าเป็น unique index. ภาพนี้ยืนยันเฉพาะโครงสร้างที่มองเห็น ณ เวลาถ่าย ไม่ยืนยันสิทธิ์ MySQL ของแอป, hash ทุกบัญชี, schema ของตารางอื่น หรือโค้ด PHP ที่ deploy จริง
+
+ภาพ Browse ก่อนหน้าแสดง password hash และข้อมูลบัญชี ห้ามคัดลอก hash, ข้อมูลส่วนบุคคล หรือ credentials ลง Git/รายงาน ขั้นต่อไปต้องทดสอบ adapter และการตรวจสิทธิ์กับฐานสำเนาแยก พร้อม rate limiting, ป้องกัน brute force และวางแผนจัดการรหัสผ่านเดิมที่อ่อนแอ; ห้ามเปิดใช้งานบน production จากการเห็น schema เพียงอย่างเดียว
+
 ## สิ่งที่พบจาก PHP
 
 | งานเดิม | หลักฐานใน repository | ผลที่ต้องรักษา/ตรวจเพิ่ม |
