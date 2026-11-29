@@ -2,15 +2,11 @@ import bcrypt from "bcryptjs";
 import type { SessionUser } from "./session";
 import { bootstrapConfig } from "./bootstrap";
 import { fileSetupConfig } from "./file-setup";
+import { authenticateLegacy, type LegacyRow } from "./legacy-auth";
+import { getPool } from "./db";
+import type { RowDataPacket } from "mysql2";
 
-/**
- * ชั้นตรวจสอบผู้ใช้
- * ------------------------------------------------------------------
- * ตอนนี้ใช้ "mock user" เพื่อให้เดโมรันได้โดยไม่ต้องต่อ MySQL
- * เมื่อได้โครงสร้างฐานข้อมูลจริงแล้ว ให้เปลี่ยน findUserByEmail()
- * ให้ query ตาราง users เดิม (ดูตัวอย่างที่คอมเมนต์ไว้ด้านล่าง) — ส่วนที่เหลือ
- * ของแอปไม่ต้องแก้เลย เพราะทุกอย่างเรียกผ่านฟังก์ชันนี้เท่านั้น
- */
+/** Development supports a mock account or an opt-in legacy adapter on private test data. Production legacy login remains disabled. */
 
 type UserRecord = SessionUser & { passwordHash: string; active: boolean };
 
@@ -28,31 +24,6 @@ const MOCK_USERS: UserRecord[] = [
 ];
 
 async function findUserByEmail(email: string): Promise<UserRecord | null> {
-  // ---- เวอร์ชันจริง (เปิดใช้เมื่อมี DATABASE_URL แล้ว) -------------------
-  // import { queryOne } from "./db";
-  //
-  // const row = await queryOne<{
-  //   id: number;
-  //   name: string;
-  //   email: string;
-  //   role: SessionUser["role"];
-  //   active: number;
-  //   password_hash: string;
-  // }>(
-  //   // ตรวจชื่อตาราง/คอลัมน์กับฐานข้อมูลจริงก่อน (users? employee? tb_user?)
-  //   "SELECT id, name, email, role, active, password_hash FROM users WHERE email = ? LIMIT 1",
-  //   [email.trim().toLowerCase()],
-  // );
-  // if (!row) return null;
-  // return {
-  //   id: row.id,
-  //   name: row.name,
-  //   email: row.email,
-  //   role: row.role,
-  //   active: Boolean(row.active),
-  //   passwordHash: row.password_hash,
-  // };
-  // --------------------------------------------------------------------
   const key = email.trim().toLowerCase();
   return (
     MOCK_USERS.find(
@@ -79,6 +50,15 @@ export async function login(
       return { ok: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
     }
     return { ok: true, user: { id: -1, name: "ผู้ดูแลชั่วคราว", email: "admin", role: "admin", bootstrap: true, ...(fileConfig ? { fileSetup: true } : {}) } };
+  }
+  // Explicit opt-in for private development with a cloned database only.
+  // This branch is unreachable in production, even if the flag is set.
+  if (process.env.LEGACY_AUTH_DEV_ENABLED === "true") {
+    const user = await authenticateLegacy(email.trim(), password, async (sql, values) => {
+      const [rows] = await getPool().execute<(RowDataPacket & LegacyRow)[]>(sql, values);
+      return rows;
+    });
+    return user ? { ok: true, user } : { ok: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
   }
   if (!email || !password) {
     return { ok: false, message: "กรุณากรอกอีเมลและรหัสผ่าน" };
