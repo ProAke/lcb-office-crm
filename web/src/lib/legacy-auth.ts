@@ -1,10 +1,10 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { verify as verifyArgon2 } from "@node-rs/argon2";
 
-/** Development/staging prototype only. Legacy MD5 is insecure and must never be exposed publicly. */
+/** Legacy MD5 remains weak; restrict access and replace weak passwords before public use. */
 export type LegacyRow = { ID: number; USERNAME: string; PASSWORD: string; FULLNAME: string | null; STATUS: number; LEVEL: string | null };
-export type LegacyUser = { id: number; name: string; email: string; role: "admin" };
+export type LegacyUser = { id: number; name: string; email: string; role: "admin"; legacyFingerprint: string };
 export const LEGACY_ACCOUNT_QUERY = "SELECT `ID`, `USERNAME`, `PASSWORD`, `FULLNAME`, `STATUS`, `LEVEL` FROM `tb_admin_user` WHERE `USERNAME` = ? LIMIT 2";
 
 export async function verifyLegacyPassword(password: string, hash: string): Promise<boolean> {
@@ -27,6 +27,7 @@ export async function verifyLegacyPassword(password: string, hash: string): Prom
 export async function authenticateLegacy(
   username: string, password: string,
   lookup: (sql: string, values: string[]) => Promise<LegacyRow[]>,
+  secret = "development-only",
 ): Promise<LegacyUser | null> {
   if (!username || username.length > 100 || !password || Buffer.byteLength(password, "utf8") > 72) return null;
   const rows = await lookup(LEGACY_ACCOUNT_QUERY, [username]);
@@ -35,5 +36,9 @@ export async function authenticateLegacy(
   const user = rows[0];
   if (!Number.isSafeInteger(user.ID) || user.ID < 1 || Number(user.STATUS) !== 1 || user.LEVEL !== "admin") return null;
   if (!(await verifyLegacyPassword(password, user.PASSWORD))) return null;
-  return { id: user.ID, name: user.FULLNAME || user.USERNAME, email: user.USERNAME, role: "admin" };
+  return { id: user.ID, name: user.FULLNAME || user.USERNAME, email: user.USERNAME, role: "admin", legacyFingerprint: legacyFingerprint(user, secret) };
+}
+
+export function legacyFingerprint(user: LegacyRow, secret: string): string {
+  return createHmac("sha256", secret).update(JSON.stringify([user.ID, user.USERNAME, user.PASSWORD, user.STATUS, user.LEVEL])).digest("hex");
 }

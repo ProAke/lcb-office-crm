@@ -6,7 +6,7 @@ import { authenticateLegacy, type LegacyRow } from "./legacy-auth";
 import { getPool } from "./db";
 import type { RowDataPacket } from "mysql2";
 
-/** Development supports a mock account or an opt-in legacy adapter on private test data. Production legacy login remains disabled. */
+/** Legacy login is opt-in; production requires an explicit strong session secret. */
 
 type UserRecord = SessionUser & { passwordHash: string; active: boolean };
 
@@ -40,6 +40,15 @@ export async function login(
   email: string,
   password: string,
 ): Promise<LoginResult> {
+  if ((process.env.NODE_ENV === "production" && process.env.LEGACY_AUTH_ENABLED === "true") || (process.env.NODE_ENV !== "production" && process.env.LEGACY_AUTH_DEV_ENABLED === "true")) {
+    const secret = process.env.AUTH_SECRET;
+    if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32 || ["change-me-to-a-random-32-byte-string", "dev-only-secret-please-change-in-production-32"].includes(secret))) throw new Error("AUTH_SECRET missing");
+    const user = await authenticateLegacy(email.trim(), password, async (sql, values) => {
+      const [rows] = await getPool().execute<(RowDataPacket & LegacyRow)[]>(sql, values);
+      return rows;
+    }, secret);
+    return user ? { ok: true, user } : { ok: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
+  }
   if (process.env.NODE_ENV === "production") {
     const fileConfig = fileSetupConfig();
     const config = fileConfig ?? bootstrapConfig();
@@ -50,15 +59,6 @@ export async function login(
       return { ok: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
     }
     return { ok: true, user: { id: -1, name: "ผู้ดูแลชั่วคราว", email: "admin", role: "admin", bootstrap: true, ...(fileConfig ? { fileSetup: true } : {}) } };
-  }
-  // Explicit opt-in for private development with a cloned database only.
-  // This branch is unreachable in production, even if the flag is set.
-  if (process.env.LEGACY_AUTH_DEV_ENABLED === "true") {
-    const user = await authenticateLegacy(email.trim(), password, async (sql, values) => {
-      const [rows] = await getPool().execute<(RowDataPacket & LegacyRow)[]>(sql, values);
-      return rows;
-    });
-    return user ? { ok: true, user } : { ok: false, message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
   }
   if (!email || !password) {
     return { ok: false, message: "กรุณากรอกอีเมลและรหัสผ่าน" };

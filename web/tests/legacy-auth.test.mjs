@@ -21,10 +21,19 @@ test('parameterized lookup accepts only one active admin and never returns hash'
   let args;
   const user = await authenticateLegacy('example', pass, async (...values) => { args = values; return [row]; });
   assert.equal(args[0], LEGACY_ACCOUNT_QUERY); assert.deepEqual(args[1], ['example']);
-  assert.deepEqual(user, {id:3, name:'Example', email:'example', role:'admin'});
+  assert.equal(user.id, 3); assert.equal(user.role, 'admin'); assert.match(user.legacyFingerprint, /^[a-f0-9]{64}$/); assert.doesNotMatch(JSON.stringify(user), new RegExp(row.PASSWORD));
   for (const rows of [[], [row, row], [{...row, STATUS:0}], [{...row, LEVEL:'user'}], [{...row, LEVEL:null}]]) {
     assert.equal(await authenticateLegacy('example', pass, async () => rows), null);
   }
   assert.equal(await authenticateLegacy('example', 'bad', async () => [row]), null);
   assert.equal(await authenticateLegacy('', pass, async () => { throw new Error('must not call'); }), null);
+});
+
+test('session fingerprint changes when password or access changes', async () => {
+  const {legacyFingerprint} = await import('../src/lib/legacy-auth.ts');
+  const row = {ID:1, USERNAME:'example', PASSWORD:'hash', FULLNAME:'Name', STATUS:1, LEVEL:'admin'};
+  const token = legacyFingerprint(row, 'test-secret');
+  assert.notEqual(legacyFingerprint({...row, PASSWORD:'new'}, 'test-secret'), token);
+  assert.notEqual(legacyFingerprint({...row, STATUS:0}, 'test-secret'), token);
+  assert.notEqual(legacyFingerprint({...row, LEVEL:'user'}, 'test-secret'), token);
 });
