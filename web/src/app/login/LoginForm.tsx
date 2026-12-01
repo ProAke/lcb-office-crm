@@ -31,7 +31,7 @@ export default function LoginForm({ demo }: { demo: boolean }) {
   return (
     <form onSubmit={submit} method="post" action="/api/auth/login" className="space-y-4">
       <div>
-        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-ink">
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-300">
           อีเมล / ชื่อผู้ใช้
         </label>
         <input
@@ -40,24 +40,17 @@ export default function LoginForm({ demo }: { demo: boolean }) {
           type="text"
           autoComplete="username"
           defaultValue={demo ? "admin" : ""}
-          placeholder="name@company.co.th"
-          className="input"
+          placeholder="ชื่อผู้ใช้"
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
           required
         />
       </div>
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="password" className="text-sm font-medium text-ink">
+          <label htmlFor="password" className="text-sm font-medium text-slate-300">
             รหัสผ่าน
           </label>
-          <a
-            href="#"
-            className="text-xs text-brand-600 hover:underline"
-            aria-disabled
-          >
-            ลืมรหัสผ่าน?
-          </a>
         </div>
         <input
           id="password"
@@ -66,7 +59,7 @@ export default function LoginForm({ demo }: { demo: boolean }) {
           autoComplete="current-password"
           defaultValue={demo ? "admin" : ""}
           placeholder="••••••••"
-          className="input"
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
           required
         />
       </div>
@@ -80,12 +73,12 @@ export default function LoginForm({ demo }: { demo: boolean }) {
         </p>
       ) : null}
 
-      <button type="submit" className="btn-primary" disabled={pending}>
+      <button type="submit" className="w-full rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60" disabled={pending}>
         {pending ? "กำลังตรวจสอบ…" : "เข้าสู่ระบบ"}
       </button>
 
-      {demo && <p className="text-center text-xs text-muted">
-        เดโม: <span className="font-medium text-ink">admin / admin</span>
+      {demo && <p className="text-center text-xs text-slate-400">
+        เดโม: <span className="font-medium text-slate-200">admin / admin</span>
       </p>}
     </form>
   );
