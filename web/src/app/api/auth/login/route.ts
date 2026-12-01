@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { allowLoginAttempt } from "@/lib/login-throttle";
 import { login } from "@/lib/auth";
 import { createSession } from "@/lib/session";
 
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return error("รูปแบบคำขอไม่ถูกต้อง", 415);
   const length = Number(request.headers.get("content-length") ?? 0);
   if (!Number.isFinite(length) || length < 0 || length > 4096) return error("ข้อมูลยาวเกินกำหนด", 413);
+  if (!allowLoginAttempt()) return error("มีการเข้าสู่ระบบมากเกินไป กรุณารอสักครู่", 429);
   try {
     const body = await request.json();
     if (typeof body?.email !== "string" || typeof body?.password !== "string" || body.email.length > 254 || Buffer.byteLength(body.password, "utf8") > 72) return error("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง", 400);

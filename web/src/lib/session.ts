@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "./constants";
 import { bootstrapConfig } from "./bootstrap";
 import { fileSetupConfig } from "./file-setup";
+import { LEGACY_ACCOUNT_QUERY, legacyFingerprint, type LegacyRow } from "./legacy-auth";
+import { getPool } from "./db";
+import type { RowDataPacket } from "mysql2";
 
 /**
  * เทียบเท่า session_start() + $_SESSION ของ PHP
@@ -20,6 +23,7 @@ export type SessionUser = {
   role: "admin" | "staff" | "viewer";
   bootstrap?: boolean;
   fileSetup?: boolean;
+  legacyFingerprint?: string;
 };
 
 function secretKey() {
@@ -68,6 +72,12 @@ export async function getSession(): Promise<SessionUser | null> {
       const config = payload.fileSetup === true ? fileSetupConfig() : bootstrapConfig();
       if (!config || payload.bootstrapFingerprint !== config.fingerprint || payload.role !== "admin" || Number(payload.sub) !== -1) return null;
     }
+    if (typeof payload.legacyFingerprint === "string") {
+      if (payload.role !== "admin" || typeof payload.email !== "string" || (process.env.NODE_ENV === "production" && process.env.LEGACY_AUTH_ENABLED !== "true")) return null;
+      const [rows] = await getPool().execute<(RowDataPacket & LegacyRow)[]>(LEGACY_ACCOUNT_QUERY, [payload.email]);
+      const row = rows[0];
+      if (rows.length !== 1 || !row || row.ID !== Number(payload.sub) || Number(row.STATUS) !== 1 || row.LEVEL !== "admin" || legacyFingerprint(row, process.env.AUTH_SECRET ?? "development-only") !== payload.legacyFingerprint) return null;
+    } else if (process.env.NODE_ENV === "production" && payload.bootstrap !== true) return null;
     return {
       id: Number(payload.sub ?? payload.id),
       name: String(payload.name ?? ""),

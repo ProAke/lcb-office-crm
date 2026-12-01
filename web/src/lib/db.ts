@@ -1,3 +1,4 @@
+import { databaseUrl } from "./setup-database";
 import mysql, {
   type Pool,
   type ResultSetHeader,
@@ -20,7 +21,7 @@ const globalForDb = globalThis as unknown as { pool?: Pool };
 export function getPool(): Pool {
   if (globalForDb.pool) return globalForDb.pool;
 
-  const uri = process.env.DATABASE_URL;
+  const uri = databaseUrl();
   if (!uri) {
     throw new Error(
       "ยังไม่ได้ตั้งค่า DATABASE_URL — คัดลอก .env.example เป็น .env แล้วใส่ข้อมูล MySQL เดิม",
