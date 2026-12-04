@@ -36,7 +36,7 @@ function BarChart({ data }: { data: { month: string; revenue: number }[] }) {
         const h = max > 0 ? Math.max(0, Math.round((d.revenue / max) * 100)) : 0;
         const isCurrent = d.month === data[data.length - 1]?.month;
         return (
-          <div key={d.month} className="group flex flex-1 flex-col items-center gap-1.5">
+          <div key={d.month} className="group flex h-full flex-1 flex-col justify-end items-center gap-1.5">
             <p className="text-[10px] font-medium text-muted opacity-0 transition group-hover:opacity-100">
               {(d.revenue / 1000).toFixed(0)}k
             </p>
@@ -71,14 +71,14 @@ export default async function DashboardPage() {
   const unreadChats = listConversations().filter((c) => c.unread > 0);
 
   const kpis = [
-    { label: "ลูกค้าทั้งหมด", value: String(s.customers), sub: `VIP ${s.vipCustomers} ราย`, href: "/customers" },
+    { label: "ลูกค้าทั้งหมด · เดโม", value: String(s.customers), sub: `VIP ${s.vipCustomers} ราย`, href: "/customers" },
     { label: "รายได้เดโมล่าสุด", value: baht(stats.at(-1)?.revenue ?? 0), sub: stats.at(-1)?.month ?? "ไม่มีข้อมูล", href: "/service" },
-    { label: "คิวจองวันนี้", value: String(bookings.today.length), sub: `งานเปิดอยู่ ${s.openJobCount} ใบ`, href: "/service" },
-    { label: "โปรที่กำลังวิ่ง", value: String(s.activePromoCount), sub: "สถานะโปรในข้อมูลเดโม", href: "/promotions" },
+    { label: "คิวจองวันนี้ · เดโม", value: String(bookings.today.length), sub: `งานเปิดอยู่ ${s.openJobCount} ใบ`, href: "/service" },
+    { label: "โปรที่กำลังวิ่ง · เดโม", value: String(s.activePromoCount), sub: "สถานะโปรในข้อมูลเดโม", href: "/promotions" },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="cockpit-theme -mx-4 -my-6 min-h-[calc(100vh-4rem)] bg-slate-950 px-4 py-6 text-slate-200 lg:-mx-7 lg:-my-8 lg:px-7 lg:py-8"><div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-5 py-6 shadow-sm lg:px-7">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-400">SERVICE COCKPIT</p>
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
       <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"><strong>รายการและการแก้ไข CRM ยังเป็นเดโม — ยังไม่พร้อมให้บริการจริง:</strong> เฉพาะยอดสรุปฐานเดิมที่ระบุด้านล่างอ่านจาก MySQL เมื่อเชื่อมต่อสำเร็จ ข้อมูลส่วนอื่นยังไม่ใช่ข้อมูลร้านจริง</div>
 
       <section className="card p-5" aria-labelledby="daily-work">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 id="daily-work" className="font-semibold text-slate-900">ภาพรวมงานเปิด–ปิดร้าน</h2><p className="mt-1 text-xs text-muted">{thDate(today)} · วันตามเวลาไทย · ลิงก์สำหรับตรวจงาน ไม่ใช่การบันทึกส่งเวร</p></div><Link href="/service" className="text-sm font-semibold text-brand-700 hover:underline">ไปศูนย์บริการ →</Link></div>
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 id="daily-work" className="font-semibold text-slate-900">ภาพรวมงานเปิด–ปิดร้าน · เดโม</h2><p className="mt-1 text-xs text-muted">{thDate(today)} · วันตามเวลาไทย · ลิงก์สำหรับตรวจงาน ไม่ใช่การบันทึกส่งเวร</p></div><Link href="/service" className="text-sm font-semibold text-brand-700 hover:underline">ไปศูนย์บริการ →</Link></div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-sm font-semibold">เริ่มวัน · ตรวจคิวและความพร้อม</h3><p className="mt-2 text-sm text-slate-600">คิวเปิดวันนี้ {bookings.today.length} ราย · คิวค้างก่อนวันนี้ {bookings.overdue.length} ราย</p><div className="mt-2 flex gap-4 text-xs font-semibold text-brand-700"><Link href="/service">ตรวจคิว →</Link><Link href="/products">ตรวจสต็อก →</Link></div></div><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-sm font-semibold">สิ้นวัน · ตรวจงานค้างและข้อความ</h3><p className="mt-2 text-sm text-slate-600">งานยังไม่ส่งมอบ {jobs.length} ใบ · ข้อความยังไม่อ่าน {s.unreadChats} ข้อความ</p><div className="mt-2 flex gap-4 text-xs font-semibold text-brand-700"><Link href="/service">ตรวจใบงาน →</Link><Link href="/chat">ตรวจแชท →</Link></div></div></div>
       </section>
 
@@ -176,7 +176,7 @@ export default async function DashboardPage() {
         {/* งานในศูนย์ */}
         <section className="card overflow-hidden">
           <header className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-sm font-semibold">งานในศูนย์บริการ</h2>
+            <h2 className="text-sm font-semibold">งานในศูนย์บริการ · เดโม</h2>
             <Link href="/service" className="text-xs font-medium text-brand-600 hover:underline">Kanban</Link>
           </header>
           <ul className="divide-y divide-line text-sm">
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
         {/* สต็อก + แชท */}
         <section className="card overflow-hidden">
           <header className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-sm font-semibold">สัญญาณเตือนจากระบบ</h2>
+            <h2 className="text-sm font-semibold">สัญญาณเตือน · เดโม</h2>
             <Link href="/products" className="text-xs font-medium text-brand-600 hover:underline">คลังสินค้า</Link>
           </header>
           <div className="space-y-3 p-4 text-sm">
@@ -250,8 +250,8 @@ export default async function DashboardPage() {
       </div>
 
       <p className="text-center text-[11px] text-muted">
-        ข้อมูลเดโมจาก JSON · ยังไม่เชื่อมฐานข้อมูลจริง
+        รายการ CRM ด้านบนเป็นเดโมจาก JSON · ยอด Office แยกตามที่ระบุ
       </p>
-    </div>
+    </div></div>
   );
 }
