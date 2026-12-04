@@ -11,6 +11,8 @@ import {
   listPromotions,
 } from "@/lib/crm/repo";
 import { baht, thDate } from "@/lib/format";
+import { databaseUrl } from "@/lib/setup-database";
+import { getLegacyCounts } from "@/lib/legacy-counts";
 import { bangkokDate, cockpitBookings } from "@/lib/cockpit";
 
 export const metadata: Metadata = { title: "Cockpit — แดชบอร์ดกลาง" };
@@ -57,6 +59,8 @@ function BarChart({ data }: { data: { month: string; revenue: number }[] }) {
 
 export default async function DashboardPage() {
   const session = await getSession();
+  const configured = Boolean(databaseUrl());
+  const realCounts = session?.role === "admin" && configured ? await getLegacyCounts(databaseUrl()) : null;
   const s = getCockpitSummary();
   const stats = getMonthlyStats();
   const today = bangkokDate();
@@ -91,12 +95,18 @@ export default async function DashboardPage() {
         </span>
       </div>
 
-      <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"><strong>ข้อมูลเดโมเท่านั้น — ยังไม่พร้อมให้บริการจริง:</strong> CRM ยังไม่เชื่อม MySQL หรือบัญชีจริง การตั้ง DATABASE_URL อย่างเดียวไม่เปลี่ยนแหล่งข้อมูล และตัวเลขในหน้านี้ไม่ใช่ข้อมูลร้านจริง</div>
+      <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"><strong>รายการและการแก้ไข CRM ยังเป็นเดโม — ยังไม่พร้อมให้บริการจริง:</strong> เฉพาะยอดสรุปฐานเดิมที่ระบุด้านล่างอ่านจาก MySQL เมื่อเชื่อมต่อสำเร็จ ข้อมูลส่วนอื่นยังไม่ใช่ข้อมูลร้านจริง</div>
 
       <section className="card p-5" aria-labelledby="daily-work">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 id="daily-work" className="font-semibold text-slate-900">ภาพรวมงานเปิด–ปิดร้าน</h2><p className="mt-1 text-xs text-muted">{thDate(today)} · วันตามเวลาไทย · ลิงก์สำหรับตรวจงาน ไม่ใช่การบันทึกส่งเวร</p></div><Link href="/service" className="text-sm font-semibold text-brand-700 hover:underline">ไปศูนย์บริการ →</Link></div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-sm font-semibold">เริ่มวัน · ตรวจคิวและความพร้อม</h3><p className="mt-2 text-sm text-slate-600">คิวเปิดวันนี้ {bookings.today.length} ราย · คิวค้างก่อนวันนี้ {bookings.overdue.length} ราย</p><div className="mt-2 flex gap-4 text-xs font-semibold text-brand-700"><Link href="/service">ตรวจคิว →</Link><Link href="/products">ตรวจสต็อก →</Link></div></div><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-sm font-semibold">สิ้นวัน · ตรวจงานค้างและข้อความ</h3><p className="mt-2 text-sm text-slate-600">งานยังไม่ส่งมอบ {jobs.length} ใบ · ข้อความยังไม่อ่าน {s.unreadChats} ข้อความ</p><div className="mt-2 flex gap-4 text-xs font-semibold text-brand-700"><Link href="/service">ตรวจใบงาน →</Link><Link href="/chat">ตรวจแชท →</Link></div></div></div>
       </section>
+
+      {session?.role === "admin" && <section className="card p-5" aria-labelledby="legacy-counts-title">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="legacy-counts-title" className="font-semibold">ยอดจากฐาน Office เดิม · อ่านอย่างเดียว</h2><p className="mt-1 text-xs text-muted">ตรวจ ณ เวลาที่เปิดหน้านี้ · เทียบกับ phpMyAdmin ได้</p></div><Link href="/settings" className="text-sm font-semibold text-brand-700 hover:underline">ตรวจการเชื่อมต่อ →</Link></div>
+        {realCounts ? <div className="mt-4 grid gap-3 sm:grid-cols-3">{[{label:"สมาชิกทั้งหมด", value:realCounts.members}, {label:"คิวจองทั้งหมด", value:realCounts.bookings}, {label:"โปรโมชั่นสถานะ active", value:realCounts.activePromotions}].map(item => <div key={item.label} className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-muted">{item.label}</p><p className="mt-1 text-2xl font-semibold">{item.value.toLocaleString("th-TH")}</p></div>)}</div> : <p role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{configured ? "อ่านข้อมูลจากฐานเดิมไม่สำเร็จ ตรวจการเชื่อมต่อและสิทธิ์อ่านตาราง" : "ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานเดิม"} · ไม่มีการใช้ตัวเลขเดโมแทน</p>}
+        <p className="mt-3 text-xs text-muted">เฉพาะยอดสรุปนี้อ่านจาก MySQL ส่วนรายการและการแก้ไข CRM ด้านล่างยังเป็นเดโม</p>
+      </section>}
 
       {/* KPI */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

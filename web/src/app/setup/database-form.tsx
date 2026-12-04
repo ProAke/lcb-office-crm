@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 type Result = { ok?: boolean; message?: string; error?: string; counts?: { members: number; bookings: number; active_promotions: number } };
-export default function DatabaseForm() {
+export default function DatabaseForm({ onConnected }: { onConnected?: () => void }) {
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -11,7 +11,7 @@ export default function DatabaseForm() {
     try {
       const r = await fetch("/api/setup/database", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:form.get("code"),user:form.get("user"),password:form.get("password"),database:form.get("database")}) });
       const data: Result = await r.json(); setResult(data);
-      if (data.ok) (e.target as HTMLFormElement).reset();
+      if (data.ok) { (e.target as HTMLFormElement).reset(); onConnected?.(); }
     } catch { setResult({message:"เชื่อมต่อเว็บไม่สำเร็จ กรุณาลองใหม่"}); }
     finally { setBusy(false); }
   }
@@ -22,6 +22,6 @@ export default function DatabaseForm() {
     <label className="block text-sm">ชื่อผู้ใช้ฐานข้อมูล<input name="user" autoComplete="off" maxLength={80} className="input mt-1" required /></label>
     <label className="block text-sm">รหัสผ่านฐานข้อมูล<input name="password" type="password" autoComplete="new-password" maxLength={256} className="input mt-1" required /></label>
     <button disabled={busy} className="btn-primary">{busy ? "กำลังตรวจสอบ…" : "ตรวจและบันทึกการเชื่อมต่อ"}</button>
-    {result && <div role="status" className="rounded-lg bg-slate-100 p-3 text-sm"><p>{result.message || result.error}</p>{result.counts && <p className="mt-2">สมาชิก {result.counts.members} · คิวจองทั้งหมด {result.counts.bookings} · โปรโมชั่น active {result.counts.active_promotions}</p>}</div>}
+    {result && <div role="status" className="rounded-lg bg-slate-100 p-3 text-sm"><p>{result.message || result.error}</p>{result.counts && <p className="mt-2">สมาชิก {result.counts.members} · คิวจองทั้งหมด {result.counts.bookings} · โปรโมชั่น active {result.counts.active_promotions}<br />เทียบกับ phpMyAdmin ณ เวลาเดียวกัน ตัวเลขอาจเปลี่ยนหากมีการใช้งานระบบเดิม</p>}</div>}
   </form>;
 }

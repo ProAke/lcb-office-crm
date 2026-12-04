@@ -1,0 +1,7 @@
+# ฟอร์มตั้งค่าช่องทางและขั้นตอนติดตั้ง
+
+หน้า `/setup` แสดงขั้นตอนเตรียมการ, เชื่อมฐาน MySQL แบบอ่านยอดรวม, บัญชี staging ชั่วคราว และทางไปตรวจช่องทาง หลังเข้าสู่ระบบผู้ดูแลให้เปิด `/settings` เพื่อกรอก LINE Channel Access Token และ Channel Secret หรือ Facebook Page ID และ Page Access Token แยกแต่ละฟอร์ม จากนั้นกดปุ่มทดสอบของช่องทาง การบันทึกไม่ได้ทดสอบ token หรือส่งโพสต์โดยอัตโนมัติ ผลทดสอบ API ไม่ยืนยัน webhook, delivery, สิทธิ์เผยแพร่ หรือการตั้ง Rich Menu จริง
+
+ใช้ HTTPS และจำกัด IP/VPN ก่อนใช้ setup และ settings, ตรวจ Document Root เป็น `web/public` และห้ามเปิด `web/data` ผ่านเว็บ ค่าช่องทางถูกบันทึก plaintext เป็นไฟล์สิทธิ์ 0600 ใน `web/data/private` ซึ่งถูก ignore จาก Git; ต้องป้องกัน backups/logs และใช้ persistent filesystem ที่ทุก process เข้าถึงได้ ห้ามส่ง token หรือภาพ token ผ่านแชท Environment ของเซิร์ฟเวอร์มีลำดับเหนือค่าในไฟล์ หากค่า environment เดิมยังอยู่ การแก้ผ่านฟอร์มจะไม่แทนค่านั้น การบันทึก LINE ใหม่ให้กรอกทั้ง token และ secret อีกครั้ง การเก็บ secret ว่างจะปิดการตรวจ webhook ใน production (webhook จะปฏิเสธคำขอ)
+
+การตั้ง token ทำให้ส่วน Rich Menu, webhook และ publishing ใช้ค่าได้จริงเมื่อ configured แต่ยังไม่ได้ทดสอบกับ LINE/Facebook จริง การเปลี่ยน token หรือ webhook อาจกระทบบริการเดิม จึงควรใช้บัญชีทดสอบและไม่เปลี่ยน webhook ของร้านจนกว่าจะตรวจผ่าน CRM และ auth ยังมีข้อจำกัดใน `deployment-readiness.md` และ `legacy-auth-production.md`; การเชื่อมข้อมูลจริงทั้งระบบ, QR loyalty, การจำกัดสิทธิ์ทุก action, durable storage และ production readiness ยังไม่เสร็จ

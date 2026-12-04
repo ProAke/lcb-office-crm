@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const old = process.cwd(); const temp = mkdtempSync(join(tmpdir(), 'lcb-channel-')); process.chdir(temp);
+const {saveChannelConfig, channelConfig} = await import('../src/lib/channel-config.ts');
+test('stores independently with owner-only permissions, rejects malformed values', () => {
+  assert.throws(() => saveChannelConfig('facebook', {token:'x', pageId:'../bad'}));
+  assert.throws(() => saveChannelConfig('line', {token:'bad\nheader'}));
+  saveChannelConfig('line', {token:'line-test', secret:'secret-test'});
+  saveChannelConfig('facebook', {token:'fb-test', pageId:'123'});
+  assert.equal(channelConfig('line').token,'line-test');
+  assert.equal(channelConfig('facebook').pageId,'123');
+  assert.equal(statSync(join(temp,'data/private/channel-line.json')).mode & 0o777, 0o600);
+  process.env.LINE_CHANNEL_ACCESS_TOKEN = 'override-test';
+  assert.equal(channelConfig('line').token, 'override-test');
+  delete process.env.LINE_CHANNEL_ACCESS_TOKEN;
+});
+process.on('exit', () => {process.chdir(old); rmSync(temp, {recursive:true,force:true});});
