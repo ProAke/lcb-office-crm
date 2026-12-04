@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { channelConfig } from "@/lib/channel-config";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   appendIncomingMessage,
@@ -27,7 +28,7 @@ type LineEvent = {
 };
 
 function verifySignature(rawBody: string, signature: string | null): boolean {
-  const secret = process.env.LINE_CHANNEL_SECRET;
+  const secret = channelConfig("line").secret;
   if (!secret) return process.env.NODE_ENV !== "production"; // เดโมเท่านั้น
   if (!signature) return false;
   const digest = createHmac("sha256", secret).update(rawBody).digest("base64");
@@ -37,7 +38,7 @@ function verifySignature(rawBody: string, signature: string | null): boolean {
 }
 
 async function replyToLine(replyToken: string, text: string) {
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  const token = channelConfig("line").token;
   if (!token) return; // เดโม: เก็บไว้ในกล่องแชทกลางแทน
   await fetch("https://api.line.me/v2/bot/message/reply", {
     method: "POST",

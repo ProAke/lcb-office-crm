@@ -1,4 +1,5 @@
 "use server";
+import { channelConfig } from "@/lib/channel-config";
 import { databaseUrl } from "@/lib/setup-database";
 import { checkDatabaseConnection } from "@/lib/database-check";
 import { getSession } from "@/lib/session";
@@ -9,7 +10,7 @@ export async function checkConnection(_state: CheckState, form: FormData): Promi
   if (user?.role !== "admin") return { message: "เฉพาะผู้ดูแลระบบเท่านั้น" };
   const channel = form.get("channel");
   if (channel === "database") return { message: await checkDatabaseConnection(databaseUrl()) };
-  if (channel === "line") return { message: await checkLineConnection(process.env.LINE_CHANNEL_ACCESS_TOKEN) };
-  if (channel === "facebook") return { message: await checkFacebookConnection(process.env.FB_PAGE_ID, process.env.FB_PAGE_ACCESS_TOKEN) };
+  if (channel === "line") return { message: await checkLineConnection(channelConfig("line").token) };
+  if (channel === "facebook") return { message: await checkFacebookConnection(channelConfig("facebook").pageId, channelConfig("facebook").token) };
   return { message: "ช่องทางไม่ถูกต้อง" };
 }

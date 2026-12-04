@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { channelConfig } from "@/lib/channel-config";
 import { getSession } from "@/lib/session";
 import { richMenuBounds } from "@/lib/line/rich-menu-layout";
 
@@ -7,7 +8,7 @@ const API = "https://api.line.me/v2/bot";
 const DATA_API = "https://api-data.line.me/v2/bot";
 const ID = /^richmenu-[a-zA-Z0-9]+$/;
 
-function token() { return process.env.LINE_CHANNEL_ACCESS_TOKEN?.trim(); }
+function token() { return channelConfig("line").token?.trim(); }
 async function authorize(write = false) {
   const user = await getSession();
   if (!user) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
