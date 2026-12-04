@@ -92,3 +92,24 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Cockpit only: MNG ERP's slate surfaces and amber accents, without changing other screens. */
+.cockpit-theme .card { background: #0f172a; border-color: #1e293b; box-shadow: none; }
+.cockpit-theme .text-muted { color: #94a3b8; }
+.cockpit-theme .text-slate-900 { color: #f1f5f9; }
+.cockpit-theme .text-slate-600 { color: #cbd5e1; }
+.cockpit-theme .bg-slate-50 { background-color: #020617; }
+.cockpit-theme .border-line, .cockpit-theme .divide-line > :not(:last-child) { border-color: #1e293b; }
+.cockpit-theme .text-brand-700, .cockpit-theme .text-brand-600 { color: #fbbf24; }
+.cockpit-theme .bg-brand-500\/10 { background-color: rgb(245 158 11 / .12); }
+.cockpit-theme .bg-amber-50 { background-color: #422006; }
+.cockpit-theme .text-amber-900, .cockpit-theme .text-amber-950 { color: #fde68a; }
+.cockpit-theme .bg-red-50\/60 { background-color: rgb(127 29 29 / .22); }
+.cockpit-theme .bg-blue-50\/60 { background-color: rgb(30 58 138 / .2); }
+.cockpit-theme .ring-red-100 { --tw-ring-color: rgb(239 68 68 / .25); }
+.cockpit-theme .ring-blue-100 { --tw-ring-color: rgb(59 130 246 / .25); }
+.cockpit-theme .bg-emerald-50 { background-color: #064e3b; }
+.cockpit-theme .text-emerald-700 { color: #a7f3d0; }
+.cockpit-theme .bg-blue-50 { background-color: #1e3a8a; }
+.cockpit-theme .text-blue-700 { color: #bfdbfe; }
+.cockpit-theme .text-amber-700 { color: #fde68a; }
