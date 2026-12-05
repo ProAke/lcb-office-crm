@@ -43,8 +43,8 @@ function BarChart({ data }: { data: { month: string; revenue: number }[] }) {
             <div
               className={`w-full max-w-11 rounded-t-lg transition ${
                 isCurrent
-                  ? "bg-gradient-to-t from-accent to-amber-400"
-                  : "bg-gradient-to-t from-brand-700 to-brand-500"
+                  ? "bg-gradient-to-t from-[#6c5ce7] to-[#a594ff]"
+                  : "bg-gradient-to-t from-[#2f7bf0] to-[#3ba7ff]"
               }`}
               style={{ height: `${h}%` }}
               title={`${d.month}: ${baht(d.revenue)}`}
@@ -78,18 +78,18 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="cockpit-theme -mx-4 -my-6 min-h-[calc(100vh-4rem)] bg-slate-950 px-4 py-6 text-slate-200 lg:-mx-7 lg:-my-8 lg:px-7 lg:py-8"><div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 px-5 py-6 shadow-sm lg:px-7">
+    <div className="cockpit-theme -mx-4 -my-6 min-h-[calc(100vh-4rem)] bg-[#f6f7fc] px-4 py-6 text-[#23264d] lg:-mx-7 lg:-my-8 lg:px-7 lg:py-8"><div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-[18px] border border-[#e9ebf6] bg-white px-5 py-6 shadow-sm lg:px-7">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-400">SERVICE COCKPIT</p>
-          <h1 className="text-xl font-semibold tracking-tight text-white lg:text-2xl">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#6c5ce7]">SERVICE COCKPIT</p>
+          <h1 className="text-xl font-semibold tracking-tight text-[#23264d] lg:text-2xl">
             Cockpit · สวัสดี, {session?.name ?? "ผู้ใช้งาน"} 👋
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-[#8a8fb1]">
             ศูนย์บัญชาการร้านยางแหลมฉบัง — ลูกค้า สินค้า โปรโมชัน และช่องทางขาย ในจอเดียว
           </p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
+        <span className="flex items-center gap-1.5 rounded-full bg-[#e5f9f2] px-3 py-1 text-xs font-medium text-[#128464] ring-1 ring-[#b9eadb]">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           ตั้งค่าตอบอัตโนมัติ {s.aiConversations} ห้อง · ข้อความค้าง {s.unreadChats} (เดโม)
         </span>
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
       {/* KPI */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((k) => (
-          <Link key={k.label} href={k.href} className="card border-t-2 border-t-amber-400 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+          <Link key={k.label} href={k.href} className="card border-t-2 border-t-[#8e7cf3] p-4 transition hover:-translate-y-0.5 hover:shadow-md">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold leading-none">{k.value}</p>
             <p className="mt-1.5 text-[11px] leading-snug text-muted">{k.sub}</p>

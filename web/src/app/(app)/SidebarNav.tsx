@@ -101,8 +101,8 @@ export default function SidebarNav() {
                     className={[
                       "group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
                       active
-                        ? "bg-amber-500/15 font-medium text-amber-300"
-                        : "text-slate-400 hover:bg-slate-800 hover:text-slate-100",
+                        ? "bg-[#efedfd] font-semibold text-[#6c5ce7]"
+                        : "text-[#454a75] hover:bg-[#f3f4fb] hover:text-[#6c5ce7]",
                     ].join(" ")}
                   >
                     <svg
@@ -118,7 +118,7 @@ export default function SidebarNav() {
                     </svg>
                     <span className="truncate">{item.label}</span>
                     {item.badge ? (
-                      <span className="ml-auto rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                      <span className="ml-auto rounded bg-[#efedfd] px-1.5 py-0.5 text-[10px] font-semibold text-[#6c5ce7]">
                         {item.badge}
                       </span>
                     ) : null}
