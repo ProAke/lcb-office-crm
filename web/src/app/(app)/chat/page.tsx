@@ -28,11 +28,11 @@ export default async function ChatPage({
         <div>
           <h1 className="text-xl font-semibold tracking-tight">AI ตอบแชทลูกค้า</h1>
           <p className="mt-1 text-sm text-muted">
-            แชทจาก LINE OA / Facebook / เว็บ รวมในจอเดียว — AI ตอบทันที จองคิวให้เอง แจ้งโปรได้เอง
+            หน้าทดลองแชทจาก LINE OA / Facebook / เว็บ · ยังไม่ได้เชื่อมโมเดล AI จริง
           </p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
-          🤖 AI พร้อมตอบ 24 ชม.
+          AI ตอบแชทเป็นเดโม · ยังไม่พร้อมใช้จริง
         </span>
       </div>
 
