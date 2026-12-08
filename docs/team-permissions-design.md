@@ -28,3 +28,9 @@
 4. ตั้งรหัสผ่านแบบปลอดภัย/เปลี่ยนรหัสครั้งแรก ไม่ส่งรหัสผ่านในแชท เก็บ hash ที่ PHP เดิมตรวจได้; ควบคุม CSRF, rate limit, audit log แบบไม่บันทึกรหัส/ข้อมูลอ่อนไหว และเพิกถอน session เมื่อเปลี่ยนสิทธิ์หรือปิดบัญชี. LINE พนักงานต้องผูกผ่านขั้นตอนยืนยันตัวตนแยก ป้องกัน takeover และ unlink ได้
 5. ทดสอบ integration ทั้ง positive/negative ของสามระดับ รวมถึง direct API calls, cross-user edit, last admin, session เก่า, CSRF, concurrency, และแยก manager ไม่ให้เขียน; ทดสอบฐานสำเนากับ workflow PHP เดิมและ multi-process ก่อนเปิด production
 6. Deploy หลัง review พร้อมแผน rollback กลับ release ก่อนหน้าโดยไม่ลบหรือเปลี่ยนข้อมูลเดิม; ตั้ง monitoring และจำกัดสิทธิ์/HTTPS. การออกแบบนี้ไม่ใช่การยืนยันว่า permission ใช้งานได้จริง
+
+## โครงสร้างนโยบายสำหรับพัฒนาต่อ
+
+`web/src/lib/team-permissions.ts` กำหนดชื่อ role และ action พร้อม policy ตามตารางนี้ และปฏิเสธ role/action ที่ไม่รู้จัก `profile.*-own` ต้องระบุว่าเป็นบัญชีตนเอง โดยการจัดการผู้อื่นอยู่ใน `team.manage` เท่านั้น `promotion.send-approved` หมายถึงการอนุมัติและการตรวจ consent ต้องมีแยกต่างหาก ไม่ใช่อำนาจส่งทันที
+
+**สำคัญ:** ฟังก์ชัน `proposedTeamPermission` เป็นโครงสร้างทดสอบเท่านั้น ยังไม่ถูกเชื่อมกับ routes, server actions, API หรือ login จึงยังไม่บังคับสิทธิ์จริง ห้ามเปิด manager/staff จนกว่าจะทำตามขั้นตอนข้างต้นครบและทดสอบบนฐานสำเนา
