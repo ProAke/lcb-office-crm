@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const old = process.cwd(); const temp = mkdtempSync(join(tmpdir(), 'lcb-channel-')); process.chdir(temp);
-const {saveChannelConfig, channelConfig} = await import('../src/lib/channel-config.ts');
+const {saveChannelConfig, channelConfig, channelStatus} = await import('../src/lib/channel-config.ts');
 test('stores independently with owner-only permissions, rejects malformed values', () => {
   assert.throws(() => saveChannelConfig('facebook', {token:'x', pageId:'../bad'}));
   assert.throws(() => saveChannelConfig('line', {token:'bad\nheader'}));
@@ -16,5 +16,16 @@ test('stores independently with owner-only permissions, rejects malformed values
   process.env.LINE_CHANNEL_ACCESS_TOKEN = 'override-test';
   assert.equal(channelConfig('line').token, 'override-test');
   delete process.env.LINE_CHANNEL_ACCESS_TOKEN;
+});
+test('keeps stored values when a field is left blank so secret-only or token-only edits work', () => {
+  saveChannelConfig('line', {token:'line-keep', secret:'secret-keep'});
+  saveChannelConfig('line', {token:'', secret:'secret-new'});
+  assert.equal(channelConfig('line').token, 'line-keep');
+  assert.equal(channelConfig('line').secret, 'secret-new');
+  saveChannelConfig('line', {token:'line-new'});
+  assert.equal(channelConfig('line').token, 'line-new');
+  assert.equal(channelConfig('line').secret, 'secret-new');
+  assert.deepEqual(channelStatus('line'), {hasToken:true, hasSecret:true});
+  assert.throws(() => saveChannelConfig('line', {token:'', secret:'x'.repeat(513)}));
 });
 process.on('exit', () => {process.chdir(old); rmSync(temp, {recursive:true,force:true});});
