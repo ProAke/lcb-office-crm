@@ -14,7 +14,7 @@ const NAV: { section: string; items: Item[] }[] = [
         label: "แดชบอร์ดกลาง",
         icon: "M3 12h4l3-7 4 14 3-7h4",
       },
-      { href: "/calendar", label: "ปฏิทินนัดหมาย", icon: "M4 6h16v14H4zM8 3v6m8-6v6M4 10h16" },
+      { href: "/calendar", label: "ปฏิทินเผยแพร่", icon: "M4 6h16v14H4zM8 3v6m8-6v6M4 10h16" },
       { href: "/team", label: "พนักงานและทีมงาน", icon: "M16 20v-1a4 4 0 0 0-8 0v1M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" },
       {
         href: "/service",

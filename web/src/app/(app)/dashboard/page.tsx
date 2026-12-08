@@ -89,13 +89,7 @@ export default async function DashboardPage() {
             ศูนย์บัญชาการร้านยางแหลมฉบัง — ลูกค้า สินค้า โปรโมชัน และช่องทางขาย ในจอเดียว
           </p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#e5f9f2] px-3 py-1 text-xs font-medium text-[#128464] ring-1 ring-[#b9eadb]">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          ตั้งค่าตอบอัตโนมัติ {s.aiConversations} ห้อง · ข้อความค้าง {s.unreadChats} (เดโม)
-        </span>
       </div>
-
-      <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"><strong>รายการและการแก้ไข CRM ยังเป็นเดโม — ยังไม่พร้อมให้บริการจริง:</strong> เฉพาะยอดสรุปฐานเดิมที่ระบุด้านล่างอ่านจาก MySQL เมื่อเชื่อมต่อสำเร็จ ข้อมูลส่วนอื่นยังไม่ใช่ข้อมูลร้านจริง</div>
 
       <section className="card p-5" aria-labelledby="daily-work">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 id="daily-work" className="font-semibold text-slate-900">ภาพรวมงานเปิด–ปิดร้าน · เดโม</h2><p className="mt-1 text-xs text-muted">{thDate(today)} · วันตามเวลาไทย · ลิงก์สำหรับตรวจงาน ไม่ใช่การบันทึกส่งเวร</p></div><Link href="/service" className="text-sm font-semibold text-brand-700 hover:underline">ไปศูนย์บริการ →</Link></div>
