@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <aside className="sticky top-0 hidden h-screen w-[276px] shrink-0 flex-col border-r border-[#e9ebf6] bg-white p-4 lg:flex">
       <div className="space-y-4 border-b border-[#e9ebf6] pb-5"><Brand /><WorkspaceSearch /></div>
       <div className="min-h-0 flex-1 overflow-y-auto py-5"><SidebarNav /></div>
-      <div className="rounded-xl border border-[#e9ebf6] bg-[#f6f7fc] p-3"><p className="text-xs font-semibold text-[#454a75]">พื้นที่ทดลองระบบ</p><p className="mt-1 text-[11px] leading-relaxed text-slate-400">ข้อมูล CRM ยังเป็นเดโม · ยอดสรุปฐานเดิมแสดงในแดชบอร์ดเมื่อเชื่อมต่อได้</p></div>
+      <div className="rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-700">● ออนไลน์ · บัญชีนี้เข้าสู่ระบบ</div>
     </aside>
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
