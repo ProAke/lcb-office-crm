@@ -21,7 +21,6 @@ export default async function LoginPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#168161]">WELCOME BACK</p><h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">ยินดีต้อนรับกลับ</h2><p className="mb-8 mt-2 text-sm leading-relaxed text-slate-500">เข้าสู่ระบบเพื่อจัดการงานบริการและดูแลลูกค้า</p>
         <LoginForm demo={process.env.NODE_ENV !== "production"} />
         {fileSetupStatus() && <p className="mt-4 text-center text-sm"><a href="/setup" className="font-medium text-emerald-700 underline">ตั้งรหัสผู้ดูแลชั่วคราว</a></p>}
-        <div className="mt-7 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">ข้อมูล CRM ยังเป็นเดโม และการเชื่อมบัญชีเดิมต้องตั้งค่าและตรวจสอบบนเซิร์ฟเวอร์ก่อนใช้งานจริง</div>
         <p className="mt-8 text-xs text-slate-400">© {new Date().getFullYear()} Laem Chabang Inter Auto Tire</p>
       </div></section>
     </div>
