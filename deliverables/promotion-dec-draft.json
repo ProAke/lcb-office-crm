@@ -1,0 +1,13 @@
+{
+  "state": "draft_not_published",
+  "title": "โปรส่งท้ายปีที่ COCKPIT",
+  "shop": "Laem Chabang Inter Auto Tire",
+  "campaign_month": "ธันวาคม",
+  "offers": [
+    { "brand": "BRIDGESTONE", "description": "ลดสูงสุด 4,000 บาท*" },
+    { "brand": "FIRESTONE", "description": "ลด 10%*" }
+  ],
+  "notes": "ข้อมูลตามข้อความที่ได้รับ เงื่อนไข ระยะเวลา รุ่นยางที่ร่วมรายการ และเบอร์โทรต้องตรวจสอบก่อนเผยแพร่",
+  "image": "cockpit-promotion-dec-draft.png",
+  "source": "https://link.cockpit.co.th/Content_DEC26"
+}
