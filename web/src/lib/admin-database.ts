@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import mysql from "mysql2";
+import { probeDatabase } from "./database-check.ts";
 import { LEGACY_COUNTS_QUERY, parseLegacyCounts, type LegacyCounts } from "./legacy-counts.ts";
 
 export type DatabaseFields = { user: string; password: string; database: string };
@@ -44,23 +45,26 @@ export function probeLegacyDatabase(url: string): Promise<LegacyCounts> {
 }
 
 /** Probe on both test and save; never replace an existing file or environment configuration. */
-export async function configureAdminDatabase(input: DatabaseFields, save: boolean, options: { directory?: string; envUrl?: string; probe?: (url: string) => Promise<LegacyCounts> } = {}): Promise<DatabaseResult> {
+export async function configureAdminDatabase(input: DatabaseFields, save: boolean, options: { directory?: string; envUrl?: string; probe?: (url: string) => Promise<LegacyCounts>; probeConnection?: (url: string) => Promise<void> } = {}): Promise<DatabaseResult> {
   const url = localDatabaseUrl(input);
   if (!url) return {ok:false, message:"ข้อมูลไม่ถูกต้อง", issues:["ตรวจชื่อผู้ใช้ ชื่อฐานข้อมูล และรหัสผ่านให้ครบและอยู่ในรูปแบบที่รองรับ"]};
   const directory = options.directory ?? path.join(process.cwd(), "data", "private");
   const filename = path.join(directory, "database.json");
   const envUrl = options.envUrl ?? process.env.DATABASE_URL;
   if (envUrl || fs.existsSync(filename)) return {ok:false, message:"มีการตั้งค่าฐานข้อมูลอยู่แล้ว จึงไม่เขียนทับ", issues:[envUrl ? "DATABASE_URL ใน environment มีลำดับเหนือฟอร์มนี้ ใช้ปุ่มทดสอบค่าปัจจุบันด้านล่าง" : "มีไฟล์ตั้งค่าฐานข้อมูลอยู่แล้ว ใช้ปุ่มทดสอบค่าปัจจุบันด้านล่าง"]};
-  let counts: LegacyCounts;
+  try { await (options.probeConnection ?? probeDatabase)(url); }
+  catch (error) { return {ok:false, message:"เชื่อมต่อ MySQL ไม่สำเร็จ", issues:databaseIssues(error)}; }
+  let counts: LegacyCounts | undefined;
+  let issues: string[] | undefined;
   try { counts = await (options.probe ?? probeLegacyDatabase)(url); }
-  catch (error) { return {ok:false, message:"ทดสอบฐานข้อมูลไม่สำเร็จ", issues:databaseIssues(error)}; }
-  if (!save) return {ok:true, message:"อ่านยอดสรุปจากฐานเดิมสำเร็จ ยังไม่ได้บันทึกค่า", counts};
+  catch (error) { issues = ["เชื่อมต่อ MySQL ได้ แต่ยังตรวจยอด Office ไม่สำเร็จ", ...databaseIssues(error)]; }
+  if (!save) return {ok:true, message:"MySQL ตอบ SELECT 1 สำเร็จ ยังไม่ได้บันทึกค่า; ไม่ยืนยัน schema หรือข้อมูลทุกหน้า", counts, issues};
   if (process.env.DATABASE_URL || fs.existsSync(filename)) return {ok:false, message:"มีการตั้งค่าฐานข้อมูลระหว่างทดสอบ จึงไม่เขียนทับ", issues:["ตรวจค่าปัจจุบันก่อนดำเนินการ"]};
   try {
     fs.mkdirSync(directory, {recursive:true, mode:0o700});
     const temporary = path.join(directory, `.database-${randomBytes(12).toString("hex")}.tmp`);
     try { fs.writeFileSync(temporary, JSON.stringify({url}), {flag:"wx", mode:0o600}); fs.linkSync(temporary, filename); }
     finally { try { fs.unlinkSync(temporary); } catch {} }
-    return {ok:true, saved:true, message:"บันทึกและอ่านยอดสรุปฐานเดิมสำเร็จ", counts};
+    return {ok:true, saved:true, message:"บันทึกการเชื่อมต่อหลัง MySQL ตอบ SELECT 1 สำเร็จ; ไม่ยืนยัน schema หรือข้อมูลทุกหน้า", counts, issues};
   } catch { return {ok:false, message:"บันทึกไม่สำเร็จ ไม่มีการเขียนทับค่าเดิม", issues:["ตรวจสิทธิ์เขียนโฟลเดอร์ส่วนตัวและพื้นที่ดิสก์", "ตรวจว่ามีการตั้งค่าฐานข้อมูลอยู่แล้วหรือไม่"]}; }
 }

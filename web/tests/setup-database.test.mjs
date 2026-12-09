@@ -14,7 +14,7 @@ const code = 'test-random-code';
 const setup = { state:'pending', codeHash:createHash('sha256').update(code).digest('hex'), codeExpires:Date.now()+60000 };
 mkdirSync(privateDir, {recursive:true});
 writeFileSync(join(privateDir, 'setup.json'), JSON.stringify(setup));
-const input = {code, user:'reader', password:'secret:@/#', database:'office'};
+const input = {code, user:'reader', password:'secret:%40@/#', database:'office'};
 const counts = {members:2, bookings:1, active_promotions:3};
 
 test('validates setup code and input before connecting', async () => {
@@ -27,7 +27,7 @@ test('does not save failed probe; saves successful config privately and never ov
   assert.equal((await configureDatabase(input, async () => {throw new Error('secret');})).ok, false);
   let url;
   const result = await configureDatabase(input, async value => { url = value; return counts; });
-  assert.equal(result.ok, true); assert.deepEqual(result.counts, counts);
+  assert.equal(result.ok, true); assert.equal(result.counts, undefined);
   assert.equal(new URL(url).hostname, 'localhost');
   assert.equal(decodeURIComponent(new URL(url).password), input.password);
   assert.equal(databaseUrl(), url);

@@ -16,7 +16,7 @@ export default function DatabaseForm({ onConnected }: { onConnected?: () => void
     finally { setBusy(false); }
   }
   return <form onSubmit={submit} className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-    <p className="text-sm text-slate-600">เชื่อม MySQL บนเซิร์ฟเวอร์เดียวกัน (localhost:3306) ด้วยบัญชีสิทธิ์อ่านเท่านั้น ระบบจะตรวจนับก่อนบันทึก ไม่เปลี่ยนตารางหรือข้อมูล</p>
+    <p className="text-sm text-slate-600">เชื่อม MySQL บนเซิร์ฟเวอร์เดียวกัน (localhost:3306) ด้วยบัญชีสิทธิ์อ่านเท่านั้น ระบบจะตรวจการเชื่อมต่อก่อนบันทึก ไม่เปลี่ยนตารางหรือข้อมูล และยังไม่ยืนยัน schema</p>
     <label className="block text-sm">รหัสตั้งค่าครั้งเดียว<input name="code" type="password" autoComplete="off" className="input mt-1" required /></label>
     <label className="block text-sm">ชื่อฐานข้อมูล<input name="database" autoComplete="off" maxLength={64} className="input mt-1" required /></label>
     <label className="block text-sm">ชื่อผู้ใช้ฐานข้อมูล<input name="user" autoComplete="off" maxLength={80} className="input mt-1" required /></label>
