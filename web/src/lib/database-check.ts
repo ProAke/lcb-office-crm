@@ -23,7 +23,7 @@ export async function checkDatabaseConnection(
   }
 }
 
-function probeDatabase(url: string): Promise<void> {
+export function probeDatabase(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const connection = mysql.createConnection(url);
     let finished = false;
