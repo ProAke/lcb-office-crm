@@ -61,6 +61,17 @@ export default async function DashboardPage() {
   const session = await getSession();
   const configured = Boolean(databaseUrl());
   const realCounts = session?.role === "admin" && configured ? await getLegacyCounts(databaseUrl()) : null;
+  // Production must not read the JSON/demo store, even when the live database is unavailable.
+  if (process.env.NODE_ENV === "production") {
+    return <div className="cockpit-theme mx-auto max-w-6xl space-y-6 text-[#23264d]">
+      <header className="card p-6"><h1 className="text-xl font-semibold">Cockpit · สวัสดี, {session?.name ?? "ผู้ใช้งาน"}</h1><p className="mt-1 text-sm text-muted">ภาพรวมข้อมูลจริงจาก Office</p></header>
+      <section className="card p-5" aria-labelledby="live-counts-title">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="live-counts-title" className="font-semibold">ยอดจากฐาน Office เดิม · อ่านอย่างเดียว</h2><p className="mt-1 text-xs text-muted">ข้อมูล ณ เวลาที่เปิดหน้านี้</p></div><Link href="/settings" className="text-sm font-semibold text-brand-700">ตรวจการเชื่อมต่อ →</Link></div>
+        {realCounts ? <div className="mt-4 grid gap-3 sm:grid-cols-3">{[{label:"สมาชิกทั้งหมด", value:realCounts.members}, {label:"คิวจองทั้งหมด", value:realCounts.bookings}, {label:"โปรโมชั่นสถานะ active", value:realCounts.activePromotions}].map(item => <div key={item.label} className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-muted">{item.label}</p><p className="mt-1 text-2xl font-semibold">{item.value.toLocaleString("th-TH")}</p></div>)}</div> : <p role="status" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{session?.role !== "admin" ? "ข้อมูลสรุปนี้จำกัดเฉพาะผู้ดูแล" : configured ? "อ่านยอดจากฐานเดิมไม่ได้ กรุณาตรวจการเชื่อมต่อ สิทธิ์และ schema" : "ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานเดิม"} · ไม่แสดงข้อมูลจำลองแทน</p>}
+        <p className="mt-3 text-xs text-muted">แสดงเฉพาะยอดที่อ่านได้จริง ส่วนรายได้ งานบริการ สต็อก และแชทยังไม่แสดงในภาพรวมจนกว่าจะเชื่อมข้อมูลจริง</p>
+      </section>
+    </div>;
+  }
   const s = getCockpitSummary();
   const stats = getMonthlyStats();
   const today = bangkokDate();
