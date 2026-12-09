@@ -1,3 +1,4 @@
+import HtmlDraftEditor from "@/components/HtmlDraftEditor";
 import type { Metadata } from "next";
 import { listPosts, listPromotions } from "@/lib/crm/repo";
 import { CHANNEL_LABEL, thDate, thTime } from "@/lib/format";
@@ -39,6 +40,8 @@ export default async function PublishPage() {
         <div className="card p-4"><p className="text-xs text-muted">Reach รวมทุกช่องทาง</p><p className="mt-1 text-2xl font-semibold text-brand-600">{totalReach.toLocaleString("th-TH")}</p></div>
         <div className="card p-4"><p className="text-xs text-muted">Clicks รวมทุกช่องทาง</p><p className="mt-1 text-2xl font-semibold text-emerald-600">{totalClicks.toLocaleString("th-TH")}</p></div>
       </div>
+
+      <HtmlDraftEditor kind="news" />
 
       <Composer activePromos={promoDrafts.map((p) => ({ id: p.id, title: p.title, code: p.code }))} />
 

@@ -1,3 +1,4 @@
+import HtmlDraftEditor from "@/components/HtmlDraftEditor";
 import type { Metadata } from "next";
 import { listPromotions } from "@/lib/crm/repo";
 import { CHANNEL_LABEL, thDate } from "@/lib/format";
@@ -34,6 +35,8 @@ export default async function PromotionsPage() {
         <div className="card p-4"><p className="text-xs text-muted">ยอดมองเห็นรวม</p><p className="mt-1 text-2xl font-semibold">{totalViews.toLocaleString("th-TH")}</p></div>
         <div className="card p-4"><p className="text-xs text-muted">การใช้สิทธิ์รวม</p><p className="mt-1 text-2xl font-semibold">{totalClaims}</p></div>
       </div>
+
+      <HtmlDraftEditor kind="promotion" />
 
       <NewPromotionForm />
 
