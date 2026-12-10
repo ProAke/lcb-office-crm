@@ -1,151 +1,27 @@
 import type { Metadata } from "next";
-import { listProducts } from "@/lib/crm/repo";
-import { baht } from "@/lib/format";
-import { adjustStockAction } from "./actions";
-import NewProductForm from "./NewProductForm";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getSession } from "@/lib/session";
+import { getPool } from "@/lib/db";
+import { listOfficeProducts, safePage, type CatalogQuery } from "@/lib/legacy-catalog";
+import type { RowDataPacket } from "mysql2";
 
-export const metadata: Metadata = { title: "สินค้า & บริการ" };
+export const metadata: Metadata = { title: "สินค้า Office" };
 export const dynamic = "force-dynamic";
-
-function StockBar({ stock, minStock }: { stock: number; minStock: number }) {
-  const pct = Math.min(100, minStock > 0 ? (stock / (minStock * 3)) * 100 : stock > 0 ? 100 : 0);
-  const color = stock === 0 ? "bg-red-500" : stock <= minStock ? "bg-amber-500" : "bg-emerald-500";
-  return (
-    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface ring-1 ring-line">
-      <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
-
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; type?: string }>;
-}) {
-  const { q, type } = await searchParams;
-  const products = listProducts({ q, type: type ?? "all" });
-  const goods = products.filter((p) => p.type === "product");
-  const services = products.filter((p) => p.type === "service");
-  const lowStock = goods.filter((p) => p.stock <= p.minStock);
-  const stockValue = goods.reduce((s, p) => s + p.cost * p.stock, 0);
-
-  return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">สินค้า & บริการ</h1>
-        <p className="mt-1 text-sm text-muted">
-          ยาง · ล้อ · ค่าแรง — ระบบเตือนสต็อกอัจฉริยะ หมด/ต่ำกว่าจุดสั่งซื้อจะโชว์เตือนทันที
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">มูลค่าสต็อก (ทุน)</p>
-          <p className="mt-2 text-2xl font-semibold">{baht(stockValue)}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">รายการสินค้า</p>
-          <p className="mt-2 text-2xl font-semibold">{goods.length} <span className="text-sm font-normal text-muted">รายการ</span></p>
-        </div>
-        <div className="card p-4 ring-1 ring-red-200">
-          <p className="text-xs font-medium uppercase tracking-wide text-red-600">⚠ ต้องสั่งซื้อด่วน</p>
-          <p className="mt-2 text-2xl font-semibold text-red-600">{lowStock.length} <span className="text-sm font-normal text-muted">รายการ</span></p>
-          {lowStock.map((p) => (
-            <p key={p.id} className="mt-1 truncate text-xs text-muted">• {p.name} ({p.stock} {p.unit})</p>
-          ))}
-        </div>
-      </div>
-
-      <NewProductForm />
-
-      <form className="card flex flex-wrap items-center gap-2.5 p-3">
-        <input name="q" defaultValue={q ?? ""} placeholder="ค้นหา SKU / ชื่อ / ยี่ห้อ…" className="input max-w-sm" />
-        <select name="type" defaultValue={type ?? "all"} className="input w-auto">
-          <option value="all">ทั้งหมด</option>
-          <option value="product">สินค้า</option>
-          <option value="service">บริการ</option>
-        </select>
-        <button className="rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-medium text-white">ค้นหา</button>
-      </form>
-
-      {[
-        { title: `สินค้าคงคลัง (${goods.length})`, rows: goods },
-        { title: `บริการศูนย์ (${services.length})`, rows: services },
-      ].map((group) => (
-        <div key={group.title} className="card overflow-x-auto">
-          <header className="border-b border-line px-4 py-3"><h2 className="text-sm font-semibold">{group.title}</h2></header>
-          <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">สินค้า/บริการ</th>
-                <th className="px-4 py-3 font-medium">หมวด</th>
-                <th className="px-4 py-3 text-right font-medium">ทุน</th>
-                <th className="px-4 py-3 text-right font-medium">ราคาขาย</th>
-                <th className="px-4 py-3 text-right font-medium">กำไร%</th>
-                <th className="px-4 py-3 font-medium">สต็อก</th>
-                <th className="px-4 py-3 font-medium">เติม/ตัด</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {group.rows.map((p) => {
-                const margin = p.price > 0 && p.cost > 0 ? Math.round(((p.price - p.cost) / p.price) * 100) : null;
-                return (
-                  <tr key={p.id} className="hover:bg-surface/60">
-                    <td className="px-4 py-3">
-                      <p className="font-medium leading-snug">{p.name}</p>
-                      <p className="font-mono text-[11px] text-muted">{p.sku} · {p.brand}</p>
-                    </td>
-                    <td className="px-4 py-3 text-muted">{p.category}</td>
-                    <td className="px-4 py-3 text-right text-muted">{p.cost ? baht(p.cost) : "—"}</td>
-                    <td className="px-4 py-3 text-right font-medium">{baht(p.price)}</td>
-                    <td className="px-4 py-3 text-right">
-                      {margin !== null ? (
-                        <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${margin >= 30 ? "bg-emerald-50 text-emerald-700" : margin >= 15 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"}`}>
-                          {margin}%
-                        </span>
-                      ) : "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      {p.type === "product" ? (
-                        <div className="flex items-center gap-2">
-                          <span className={`font-semibold ${p.stock === 0 ? "text-red-600" : p.stock <= p.minStock ? "text-amber-600" : ""}`}>
-                            {p.stock} {p.unit}
-                          </span>
-                          <StockBar stock={p.stock} minStock={p.minStock} />
-                        </div>
-                      ) : <span className="text-muted">—</span>}
-                    </td>
-                    <td className="px-4 py-3">
-                      {p.type === "product" && (
-                        <div className="flex gap-1">
-                          {[1, -1, 4, -4].map((d) => (
-                            <form key={d} action={adjustStockAction}>
-                              <input type="hidden" name="id" value={p.id} />
-                              <input type="hidden" name="delta" value={d} />
-                              <button
-                                className={`rounded px-1.5 py-0.5 text-[11px] font-medium ring-1 ${
-                                  d > 0
-                                    ? "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
-                                    : "bg-red-50 text-red-600 ring-red-200 hover:bg-red-100"
-                                }`}
-                              >
-                                {d > 0 ? `+${d}` : d}
-                              </button>
-                            </form>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-              {!group.rows.length && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">ไม่มีรายการ</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      ))}
-    </div>
-  );
+const text = (value: unknown) => value == null ? "—" : String(value);
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{brand?: string; category?: string; page?: string}> }) {
+  const session = await getSession();
+  if (session?.role !== "admin" || session.bootstrap) notFound();
+  const params = await searchParams;
+  const brand = typeof params.brand === "string" ? params.brand.slice(0, 255) : "";
+  const category = typeof params.category === "string" ? params.category.slice(0, 255) : "";
+  const page = safePage(params.page);
+  const query: CatalogQuery = async (sql, values) => { const [rows] = await getPool().execute<RowDataPacket[]>(sql, values); return rows; };
+  let result: Awaited<ReturnType<typeof listOfficeProducts>> | null = null;
+  try { result = await listOfficeProducts(query, brand, category, page); } catch { /* Do not expose DB errors or use demo data. */ }
+  const url = (n: number) => `/products?${new URLSearchParams({ ...(brand ? {brand} : {}), ...(category ? {category} : {}), page: String(n) })}`;
+  return <div className="mx-auto max-w-6xl space-y-5"><header><h1 className="text-xl font-semibold">จัดการสินค้า</h1><p className="mt-1 text-sm text-muted">ข้อมูลจาก Office เดิม · อ่านอย่างเดียว · หน้าใหม่ยังไม่รองรับการเพิ่ม แก้ไข หรือลบ</p></header>
+    {!result ? <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">อ่านสินค้า ยี่ห้อหรือหมวดสินค้าไม่สำเร็จ ตรวจการเชื่อมต่อ สิทธิ์ SELECT และ schema Office ไม่มีข้อมูลจำลองแทน</p> : <section className="card overflow-x-auto"><form className="flex flex-wrap gap-2 border-b border-line p-4"><label className="sr-only" htmlFor="brand">ยี่ห้อ</label><select id="brand" name="brand" defaultValue={brand} className="input w-auto"><option value="">ทุกยี่ห้อ</option>{result.brands.map(b => <option key={text(b.id)} value={text(b.name)}>{text(b.name)}</option>)}</select><label className="sr-only" htmlFor="category">หมวดสินค้า</label><select id="category" name="category" defaultValue={category} className="input w-auto"><option value="">ทุกหมวด</option>{result.categories.map(c => <option key={text(c.id)} value={text(c.name)}>{text(c.name)}</option>)}</select><button className="btn-primary">ค้นหา</button><Link className="p-2 text-sm text-brand-700" href="/products">ล้างตัวกรอง</Link></form>
+    <table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-surface text-xs text-muted"><tr><th className="p-3">รหัส</th><th className="p-3">สินค้า</th><th className="p-3">ยี่ห้อ</th><th className="p-3">หมวด</th><th className="p-3">ราคา</th></tr></thead><tbody className="divide-y divide-line">{result.products.map(p => <tr key={text(p.id)}><td className="p-3">{text(p.id)}</td><td className="p-3">{text(p.name)}</td><td className="p-3">{text(p.brand)}</td><td className="p-3">{text(p.category)}</td><td className="p-3">{p.price == null || !Number.isFinite(Number(p.price)) ? "—" : Number(p.price).toLocaleString("th-TH", {maximumFractionDigits:2})}</td></tr>)}{!result.products.length && <tr><td colSpan={5} className="p-6 text-center text-muted">ไม่พบสินค้า</td></tr>}</tbody></table><div className="flex justify-between border-t border-line p-4 text-sm"><span>{page > 1 && <Link href={url(page-1)}>← ก่อนหน้า</Link>}</span><span>หน้า {page}</span><span>{result.hasNext && page < 10000 && <Link href={url(page+1)}>ถัดไป →</Link>}</span></div></section>}
+  </div>;
 }
