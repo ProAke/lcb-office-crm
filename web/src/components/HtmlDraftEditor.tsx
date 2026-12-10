@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import HtmlEditor from "@/components/HtmlEditor";
 import { draftHtmlAction } from "@/app/(app)/publish/html-draft-action";
 
 export default function HtmlDraftEditor({ kind }: {kind: "promotion" | "news"}) {
@@ -27,7 +28,7 @@ export default function HtmlDraftEditor({ kind }: {kind: "promotion" | "news"}) 
       <label className="flex gap-2"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> ยินยอมส่งข้อมูลข้างต้นไปยัง OpenAI เพื่อสร้างร่าง อาจมีค่าใช้จ่าย</label>
       <button type="button" disabled={busy || !instructions.trim()} onClick={generate} className="btn-primary disabled:opacity-50">{busy ? "กำลังสร้าง…" : "ให้ AI สร้างร่าง HTML"}</button>
       {error && <p role="alert" className="text-red-700">{error}</p>}
-      <label className="block">แก้ไข HTML<textarea className="input mt-1 font-mono" value={html} onChange={e => setHtml(e.target.value)} rows={10} spellCheck={false} /></label>
+      <div><p className="mb-2">แก้ไขเนื้อหา / HTML</p><HtmlEditor value={html} onChange={setHtml} /></div>
       <p>ตัวอย่างแบบแยก sandbox ปิดสคริปต์และการโหลดภายนอก อาจแสดงต่างจากเว็บจริง</p>
       <iframe title="ตัวอย่าง HTML แบบปลอดภัย" sandbox="" className="h-64 w-full rounded border border-line bg-white" srcDoc={'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' + html} />
       <p>คัดลอก HTML จากช่องด้านบนเพื่อนำไปตรวจและใช้ต่อ ไม่มีการเผยแพร่จากเครื่องมือนี้</p>

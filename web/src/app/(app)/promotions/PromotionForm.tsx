@@ -1,12 +1,14 @@
 "use client";
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
+import HtmlEditor from '@/components/HtmlEditor';
 import { saveOfficePromotion, deleteOfficePromotion } from './office-actions';
 export type PromotionValues = { id?: number; title?: string; content?: string; image_url?: string; link_url?: string; post_date?: string; status?: string };
 export default function PromotionForm({ initial = {} }: { initial?: PromotionValues }) {
   const [state, action, pending] = useActionState(saveOfficePromotion, {});
+  const [content, setContent] = useState(initial.content ?? "");
   return <form action={action} className="card space-y-3 p-5"><input type="hidden" name="id" value={initial.id ?? ''}/>
     <label className="block text-sm">ชื่อโปรโมชั่น<input name="title" className="input mt-1" required maxLength={255} defaultValue={initial.title} /></label>
-    <label className="block text-sm">รายละเอียด HTML<textarea name="content" className="input mt-1 font-mono" rows={14} maxLength={200000} defaultValue={initial.content} /></label>
+    <div className="space-y-2"><p className="text-sm">รายละเอียดโปรโมชั่น</p><HtmlEditor name="content" value={content} onChange={setContent} /></div>
     <p className="text-xs text-amber-800">ระบบจะลบ HTML ที่ไม่ปลอดภัย เช่น script, iframe และรูปแบบ CSS ก่อนบันทึก ลิงก์ YouTube ใช้เป็นลิงก์ปกติ</p>
     <label className="block text-sm">URL ภาพปก HTTPS<input name="image_url" type="url" className="input mt-1" maxLength={255} defaultValue={initial.image_url?.startsWith('https://') ? initial.image_url : ''} /></label>
     {initial.image_url && !initial.image_url.startsWith('https://') && <p className="text-xs text-amber-800">ภาพเดิมเป็นพาธจาก Office PHP หากเว้นว่างระบบจะเก็บพาธภาพเดิมไว้</p>}
