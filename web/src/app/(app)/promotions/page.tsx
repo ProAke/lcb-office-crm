@@ -1,95 +1,22 @@
-import HtmlDraftEditor from "@/components/HtmlDraftEditor";
 import type { Metadata } from "next";
-import { listPromotions } from "@/lib/crm/repo";
-import { CHANNEL_LABEL, thDate } from "@/lib/format";
-import NewPromotionForm from "./NewPromotionForm";
-import { changePromotionStatusAction, publishPromotionAction } from "./actions";
-
-export const metadata: Metadata = { title: "โปรโมชัน" };
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getSession } from "@/lib/session";
+import { getPool } from "@/lib/db";
+import { listOfficePromotions, safePage, type CatalogQuery } from "@/lib/legacy-catalog";
+import HtmlDraftEditor from "@/components/HtmlDraftEditor";
+import type { RowDataPacket } from "mysql2";
+export const metadata: Metadata = { title: "โปรโมชั่น Office" };
 export const dynamic = "force-dynamic";
-
-const STATUS_META: Record<string, { label: string; cls: string }> = {
-  active: { label: "กำลังวิ่ง", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
-  scheduled: { label: "ตั้งเวลาไว้", cls: "bg-sky-50 text-sky-700 ring-sky-200" },
-  draft: { label: "แบบร่าง", cls: "bg-amber-50 text-amber-700 ring-amber-200" },
-  expired: { label: "สิ้นสุดแล้ว", cls: "bg-slate-100 text-slate-500 ring-slate-200" },
-};
-
-export default async function PromotionsPage() {
-  const promos = listPromotions();
-  const active = promos.filter((p) => p.status === "active");
-  const totalViews = promos.reduce((s, p) => s + p.views, 0);
-  const totalClaims = promos.reduce((s, p) => s + p.claims, 0);
-
-  return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">โปรโมชันรายเดือน</h1>
-        <p className="mt-1 text-sm text-muted">
-          วางแผนโปรและเตรียมร่างโพสต์เพื่อตรวจสอบก่อนส่ง สถิติปัจจุบันเป็นข้อมูลจำลอง
-        </p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card p-4"><p className="text-xs text-muted">กำลังวิ่งอยู่</p><p className="mt-1 text-2xl font-semibold text-emerald-600">{active.length}</p></div>
-        <div className="card p-4"><p className="text-xs text-muted">ยอดมองเห็นรวม</p><p className="mt-1 text-2xl font-semibold">{totalViews.toLocaleString("th-TH")}</p></div>
-        <div className="card p-4"><p className="text-xs text-muted">การใช้สิทธิ์รวม</p><p className="mt-1 text-2xl font-semibold">{totalClaims}</p></div>
-      </div>
-
-      <HtmlDraftEditor kind="promotion" />
-
-      <NewPromotionForm />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {promos.map((p) => {
-          const st = STATUS_META[p.status];
-          return (
-            <article key={p.id} className="card flex flex-col p-5">
-              <div className="flex items-start justify-between gap-2">
-                <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${st.cls}`}>{st.label}</span>
-                <span className="font-mono text-xs text-muted">{p.code}</span>
-              </div>
-              <h2 className="mt-2.5 font-semibold leading-snug">{p.title}</h2>
-              <p className="mt-1 flex-1 text-sm leading-relaxed text-muted">{p.description}</p>
-
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                <span>📅 {thDate(p.startDate)} – {thDate(p.endDate)}</span>
-                <span>🏷 {p.discountType === "percent" ? `ส่วนลด ${p.discountValue}%` : `มูลค่า ฿${p.discountValue.toLocaleString()}`}</span>
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                <span>👁 {p.views.toLocaleString()}</span>
-                <span>✅ ใช้สิทธิ์ {p.claims}</span>
-                <span>📢 {p.channels.map((c) => CHANNEL_LABEL[c]).join(" · ") || "ยังไม่เลือกช่องทาง"}</span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                {p.status !== "active" && p.status !== "expired" && (
-                  <form action={changePromotionStatusAction}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <input type="hidden" name="status" value="active" />
-                    <button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">▶ เปิดใช้งาน</button>
-                  </form>
-                )}
-                {p.status === "active" && (
-                  <form action={changePromotionStatusAction}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <input type="hidden" name="status" value="expired" />
-                    <button className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-line hover:bg-slate-200">⏹ ปิดโปร</button>
-                  </form>
-                )}
-                {p.status !== "expired" && p.channels.length > 0 && (
-                  <form action={publishPromotionAction} className="ml-auto">
-                    <input type="hidden" name="id" value={p.id} />
-                    <button className="rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600">
-                      📝 เตรียมร่างโพสต์
-                    </button>
-                  </form>
-                )}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  );
+const text = (value: unknown) => value == null ? "—" : String(value);
+export default async function PromotionsPage({searchParams}: {searchParams: Promise<{page?: string}>}) {
+  const session = await getSession(); if (session?.role !== "admin" || session.bootstrap) notFound();
+  const page = safePage((await searchParams).page);
+  const query: CatalogQuery = async (sql, values) => {const [rows] = await getPool().execute<RowDataPacket[]>(sql, values); return rows;};
+  let result: Awaited<ReturnType<typeof listOfficePromotions>> | null = null;
+  try { result = await listOfficePromotions(query, page); } catch { /* no demo fallback */ }
+  return <div className="mx-auto max-w-6xl space-y-5"><header><h1 className="text-xl font-semibold">จัดการโปรโมชั่น</h1><p className="mt-1 text-sm text-muted">รายการ Office เดิม · อ่านอย่างเดียว · ยังเพิ่ม แก้ไข หรือลบจากหน้านี้ไม่ได้</p></header>
+    <HtmlDraftEditor kind="promotion" />
+    {!result ? <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">อ่านโปรโมชั่นจาก Office ไม่สำเร็จ ตรวจการเชื่อมต่อ สิทธิ์ SELECT และ schema ไม่มีข้อมูลจำลองแทน</p> : <section className="card overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-surface text-xs text-muted"><tr><th className="p-3">รหัส</th><th className="p-3">ชื่อ</th><th className="p-3">สถานะ</th><th className="p-3">วันที่สร้าง</th></tr></thead><tbody className="divide-y divide-line">{result.promotions.map(p => <tr key={text(p.id)}><td className="p-3">{text(p.id)}</td><td className="p-3">{text(p.title)}</td><td className="p-3">{text(p.status)}</td><td className="p-3">{text(p.created)}</td></tr>)}{!result.promotions.length && <tr><td colSpan={4} className="p-6 text-center text-muted">ไม่พบโปรโมชั่น</td></tr>}</tbody></table><div className="flex justify-between border-t border-line p-4 text-sm"><span>{page > 1 && <Link href={`/promotions?page=${page-1}`}>← ก่อนหน้า</Link>}</span><span>หน้า {page}</span><span>{result.hasNext && page < 10000 && <Link href={`/promotions?page=${page+1}`}>ถัดไป →</Link>}</span></div></section>}
+  </div>;
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import { adjustStock, createProduct } from "@/lib/crm/repo";
 
@@ -9,6 +10,7 @@ export async function createProductAction(
   _prev: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
+  if (process.env.NODE_ENV === "production" || (await getSession())?.role !== "admin") return {error:"ยังไม่รองรับการบันทึกสินค้าจริง"};
   const name = String(formData.get("name") ?? "").trim();
   const price = Number(formData.get("price") ?? 0);
   if (!name || price <= 0) return { error: "กรุณากรอกชื่อและราคาถูกต้อง" };
@@ -33,6 +35,7 @@ export async function createProductAction(
 }
 
 export async function adjustStockAction(formData: FormData): Promise<void> {
+  if (process.env.NODE_ENV === "production" || (await getSession())?.role !== "admin") return;
   const id = Number(formData.get("id"));
   const delta = Number(formData.get("delta"));
   if (id && Number.isFinite(delta)) adjustStock(id, delta);

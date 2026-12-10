@@ -23,6 +23,7 @@ export async function createPromotionAction(
   _prev: PromoFormState,
   formData: FormData,
 ): Promise<PromoFormState> {
+  if (process.env.NODE_ENV === "production" || (await getSession())?.role !== "admin") return {error:"ยังไม่รองรับการบันทึกโปรโมชั่นจริง"};
   const title = String(formData.get("title") ?? "").trim();
   if (!title) return { error: "กรุณากรอกชื่อโปรโมชัน" };
 
@@ -45,6 +46,7 @@ export async function createPromotionAction(
 }
 
 export async function changePromotionStatusAction(formData: FormData): Promise<void> {
+  if (process.env.NODE_ENV === "production" || (await getSession())?.role !== "admin") return;
   const id = Number(formData.get("id"));
   const target = String(formData.get("status")) as PromotionStatus;
   const p = getPromotion(id);
@@ -57,6 +59,7 @@ export async function changePromotionStatusAction(formData: FormData): Promise<v
 /** สร้างร่างโพสต์เท่านั้น ไม่ส่งไปช่องทางภายนอก */
 export async function publishPromotionAction(formData: FormData): Promise<void> {
   if ((await getSession())?.role !== "admin") return;
+  if (process.env.NODE_ENV === "production" || (await getSession())?.role !== "admin") return;
   const id = Number(formData.get("id"));
   const p = getPromotion(id);
   if (!p || !p.channels.length) return;
