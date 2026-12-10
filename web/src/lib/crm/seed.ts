@@ -297,64 +297,8 @@ export const SEED: StoreShape = {
     { id: 5, jobNo: "JOB-202611-005", customerId: 4, customerName: "คุณณัฐพล แสงทอง", plate: "ศค 2255 ชลบุรี", items: [{ name: "Bridgestone Ecopia EP150 185/60 R15", qty: 2, price: 2590 }], status: "delivered", total: 5180, createdAt: "2026-11-06T03:20:00.000Z", updatedAt: "2026-11-06T07:45:00.000Z" },
   ],
 
-  conversations: [
-    {
-      id: 1,
-      channel: "line",
-      customerId: 8,
-      displayName: "คุณปิยะ เดชาภัทร์",
-      aiAuto: true,
-      unread: 1,
-      lastMessageAt: "2026-11-09T01:24:00.000Z",
-      messages: [
-        { id: 1, direction: "in", sender: "customer", text: "สวัสดีครับ ยาง Almera 185/65 R15 มีโปรอะไรบ้างครับ", at: "2026-11-09T01:20:10.000Z" },
-        { id: 2, direction: "out", sender: "ai", text: "สวัสดีค่ะ คุณปิยะ 😊 เดือนพฤศจิกายนนี้มีโปร “เปลี่ยนยาง 4 เส้น ฟรีตั้งศูนย์ 3D + ถ่วงล้อ” และสำหรับ 185/65 R15 แนะนำ Bridgestone Ecopia EP150 ราคา 2,590.-/เส้น ประหยัดน้ำมันขับนิ่มค่ะ สนใจจองคิวติดตั้งได้เลยนะคะ", at: "2026-11-09T01:20:14.000Z" },
-        { id: 3, direction: "in", sender: "customer", text: "สนใจครับ ขอจองวันนี้บ่ายโมงครึ่งได้ไหมครับ", at: "2026-11-09T01:22:01.000Z" },
-        { id: 4, direction: "out", sender: "ai", text: "จองให้เรียบร้อยค่ะ ✅ วันนี้ (9 พ.ย.) เวลา 13:30 น. เช็กสภาพยางและเสนอราคาก่อนติดตั้งนะคะ ถึงร้านทักไลน์นี้ได้เลยค่ะ", at: "2026-11-09T01:22:05.000Z" },
-        { id: 5, direction: "in", sender: "customer", text: "ร้านอยู่ตรงไหนหรอครับ", at: "2026-11-09T01:24:00.000Z" },
-      ],
-    },
-    {
-      id: 2,
-      channel: "line",
-      customerId: 7,
-      displayName: "คุณกานดา จิตต์เมธา",
-      aiAuto: true,
-      unread: 0,
-      lastMessageAt: "2026-11-08T11:32:00.000Z",
-      messages: [
-        { id: 1, direction: "in", sender: "customer", text: "จองเปลี่ยนยาง Fortuner 4 เส้นวันที่ 12 เช้าได้ไหมคะ", at: "2026-11-08T11:30:00.000Z" },
-        { id: 2, direction: "out", sender: "ai", text: "ได้ค่ะคุณกานดา ยาง Fortuner 265/60 R18 มี Michelin LTX Force และ BFG KO2 พร้อมติดตั้งค่ะ จองวันพฤหัสที่ 12 พ.ย. 09:00 น. ให้แล้วนะคะ ใช้โปร NOV-CHANG4 ฟรีตั้งศูนย์+ถ่วงล้อด้วยค่ะ 🎉", at: "2026-11-08T11:30:04.000Z" },
-        { id: 3, direction: "out", sender: "staff", text: "ยืนยันคิวให้แล้วค่ะ วันงานพี่อ๊อฟดูแลเองนะคะ — แอดมิน", at: "2026-11-08T11:32:00.000Z" },
-      ],
-    },
-    {
-      id: 3,
-      channel: "facebook",
-      customerId: null,
-      displayName: "Sompong R.",
-      aiAuto: false,
-      unread: 2,
-      lastMessageAt: "2026-11-09T03:10:00.000Z",
-      messages: [
-        { id: 1, direction: "in", sender: "customer", text: "ร้านเปิดกี่โมงครับ วันอาทิตย์เปิดไหม", at: "2026-11-09T03:08:00.000Z" },
-        { id: 2, direction: "in", sender: "customer", text: "แล้วตั้งศูนย์ราคาเท่าไหร่ครับ", at: "2026-11-09T03:10:00.000Z" },
-      ],
-    },
-    {
-      id: 4,
-      channel: "web",
-      customerId: 11,
-      displayName: "คุณเจษฎา บุญมาก",
-      aiAuto: true,
-      unread: 0,
-      lastMessageAt: "2026-11-07T13:00:00.000Z",
-      messages: [
-        { id: 1, direction: "in", sender: "customer", text: "ยาง Swift รุ่นไหนประหยัดสุด", at: "2026-11-07T12:59:00.000Z" },
-        { id: 2, direction: "out", sender: "ai", text: "สำหรับ Suzuki Swift 185/55 R16 แนะนำ Toyo Proxes Comfort ราคา 3,290.-/เส้น เงียบและประหยัดค่ะ หรือถ้าต้องการงบประหยัดกว่านี้แจ้งงบไว้ได้เลยนะคะ", at: "2026-11-07T12:59:04.000Z" },
-      ],
-    },
-  ],
+  // New stores start without fabricated chat conversations. Existing stores are not modified.
+  conversations: [],
 
   posts: [
     {
@@ -398,7 +342,7 @@ export const SEED: StoreShape = {
     promotion: 5,
     booking: 7,
     job: 5,
-    conversation: 4,
+    conversation: 0,
     post: 2,
   },
 };

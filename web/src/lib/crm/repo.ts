@@ -322,7 +322,7 @@ export function findOrCreateConversation(
       externalKey,
       customerId: null,
       displayName,
-      aiAuto: true, // ค่าเริ่มต้นให้ AI ช่วยตอบก่อนเสมอ
+      aiAuto: false, // Do not auto-reply with the legacy rule engine for new conversations.
       unread: 0,
       lastMessageAt: new Date().toISOString(),
       messages: [],
