@@ -26,6 +26,7 @@ export const config = {
     "/customers/:path*",
     "/products/:path*",
     "/promotions/:path*",
+    "/news-admin/:path*",
     "/service/:path*",
     "/chat/:path*",
     "/publish/:path*",

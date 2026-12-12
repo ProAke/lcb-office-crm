@@ -42,6 +42,7 @@ const NAV: { section: string; items: Item[] }[] = [
         label: "สินค้า & บริการ",
         icon: "M4 8l8-4 8 4v8l-8 4-8-4V8zM4 8l8 4m0 0l8-4m-8 4v8",
       },
+      { href: "/news-admin", label: "ข่าวสารและกิจกรรม", icon: "M4 4h16v16H4zM7 8h10M7 12h10M7 16h6" },
       {
         href: "/promotions",
         label: "โปรโมชันรายเดือน",
