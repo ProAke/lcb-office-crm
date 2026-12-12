@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Local membership hero. */
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import type { RowDataPacket } from "mysql2";
@@ -21,7 +22,7 @@ export default async function MemberPage({ searchParams }: { searchParams: Promi
       }
     } catch { error = true; }
   }
-  return <div className="mx-auto max-w-6xl px-5 py-9 sm:py-14"><div className="grid items-start gap-7 md:grid-cols-[1fr_1.2fr]"><header><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">LCB MEMBER</p><h1 className="mt-2 text-3xl font-bold text-[#172b3d] sm:text-4xl">สมาชิกของเรา</h1><p className="mt-4 max-w-md text-sm leading-7 text-slate-600">ดูข้อมูลสมาชิกและคะแนนของคุณได้สะดวก ผ่านบัญชี LINE ที่เชื่อมไว้กับทางร้าน</p></header><section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-bold tracking-[.16em] text-[#a36d10]">MEMBER ACCOUNT</p><h2 className="mt-2 text-xl font-bold">ข้อมูลสมาชิก</h2>
+  return <div className="mx-auto max-w-6xl px-5 py-9 sm:py-14"><div className="mb-9 overflow-hidden rounded-2xl bg-[#172b3d]"><img src="/images/member-benefits.png" alt="บริการดูแลรถสำหรับสมาชิก" className="aspect-[16/7] w-full object-cover" /></div><div className="grid items-start gap-7 md:grid-cols-[1fr_1.2fr]"><header><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">LCB MEMBER</p><h1 className="mt-2 text-3xl font-bold text-[#172b3d] sm:text-4xl">สมาชิกของเรา</h1><p className="mt-4 max-w-md text-sm leading-7 text-slate-600">ดูข้อมูลสมาชิกและคะแนนของคุณได้สะดวก ผ่านบัญชี LINE ที่เชื่อมไว้กับทางร้าน</p></header><section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-bold tracking-[.16em] text-[#a36d10]">MEMBER ACCOUNT</p><h2 className="mt-2 text-xl font-bold">ข้อมูลสมาชิก</h2>
     {!config && <p className="mt-5 text-sm leading-7 text-slate-600">ยังไม่สามารถเข้าสู่ระบบสมาชิกได้ กรุณาติดต่อร้าน</p>}
     {config && !member && <div className="mt-5"><p className="text-sm leading-7 text-slate-600">เข้าสู่ระบบด้วย LINE เพื่อดูข้อมูลสมาชิกที่เชื่อม LINE ไว้แล้ว</p><a className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#06a94d] px-5 py-3 text-sm font-semibold text-white sm:w-auto" href="/api/member/line/start">เข้าสู่ระบบด้วย LINE</a></div>}
     {result === "unlinked" && <p role="status" className="mt-4 text-sm text-amber-800">ไม่พบบัญชีสมาชิกที่เชื่อม LINE นี้ กรุณาติดต่อร้านเพื่อยืนยันตัวตน</p>}
