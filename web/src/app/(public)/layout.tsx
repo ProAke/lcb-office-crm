@@ -1,1 +1,2 @@
-export default function PublicLayout({ children }: { children: React.ReactNode }) { return children; }
+import Link from "next/link";
+export default function PublicLayout({ children }: { children: React.ReactNode }) { return <>{children}<nav aria-label="เมนูลูกค้า" className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t border-slate-200 px-5 py-6 text-sm text-slate-600"><Link href="/offers">โปรโมชั่น</Link><Link href="/shop">สินค้า</Link><Link href="/member">สมาชิก</Link><Link href="/news">ข่าวสาร กิจกรรม และรีวิว</Link></nav></>; }

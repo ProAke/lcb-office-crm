@@ -1,0 +1,15 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getSession } from '@/lib/session';
+import { getPool } from '@/lib/db';
+import type { RowDataPacket } from 'mysql2';
+import { saveNews } from './actions';
+export const dynamic='force-dynamic';
+export default async function NewsAdmin({searchParams}:{searchParams:Promise<{edit?:string}>}) {
+ const session=await getSession(); if(session?.role!=='admin' || session.bootstrap) notFound();
+ let rows:RowDataPacket[]; try { [rows]=await getPool().execute<RowDataPacket[]>("SELECT id,title,content,DATE_FORMAT(event_date,'%Y-%m-%d') AS event_date,published FROM crm_news ORDER BY id DESC LIMIT 100"); } catch { return <div role="alert">ไม่สามารถอ่านข่าวสารได้ ให้ผู้ดูแลตรวจการเชื่อมต่อฐานข้อมูลและ migration 002_news.sql</div>; }
+ const id=Number((await searchParams).edit || 0), item=rows.find(r=>Number(r.id)===id);
+ return <main className="mx-auto max-w-4xl space-y-6"><header><h1 className="text-2xl font-bold">ข่าวสารและกิจกรรม</h1><p className="text-sm text-slate-500">จัดการข้อมูลศูนย์บริการ · <Link href="/news" className="text-blue-700">ดูหน้าลูกค้า</Link></p></header>
+ <form action={saveNews} className="card space-y-4 p-5"><h2 className="font-bold">{item?'แก้ไขรายการ':'เพิ่มรายการ'}</h2><input type="hidden" name="id" value={item ? String(item.id) : '0'}/><label className="block text-sm">หัวข้อ<input name="title" required maxLength={255} defaultValue={item?.title} className="mt-1 w-full rounded border p-2" /></label><label className="block text-sm">รายละเอียด<textarea name="content" required maxLength={30000} rows={6} defaultValue={item?.content} className="mt-1 w-full rounded border p-2" /></label><label className="block text-sm">วันที่กิจกรรม (ไม่บังคับ)<input type="date" name="event_date" defaultValue={item?.event_date || ''} className="ml-2 rounded border p-2" /></label><label className="block text-sm"><input type="checkbox" name="published" defaultChecked={Boolean(item?.published)} /> เผยแพร่ให้ลูกค้าเห็น</label><button className="rounded bg-[#263d50] px-4 py-2 text-white">บันทึก</button>{item && <Link href="/news-admin" className="ml-4 text-sm text-blue-700">ยกเลิก</Link>}</form>
+ <section className="card p-5"><h2 className="font-bold">รายการล่าสุด (ไม่เกิน 100)</h2><ul className="divide-y">{rows.map(r=><li key={String(r.id)} className="flex justify-between gap-3 py-3 text-sm"><span>{String(r.title)} · {r.published?'เผยแพร่':'ฉบับร่าง'} {r.event_date ? `· ${r.event_date}` : ''}</span><Link href={`/news-admin?edit=${r.id}`} className="text-blue-700">แก้ไข</Link></li>)}</ul>{!rows.length && <p className="py-4 text-sm text-slate-500">ยังไม่มีรายการ</p>}</section></main>;
+}
