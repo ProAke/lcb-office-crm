@@ -6,6 +6,7 @@ import { getPool } from "@/lib/db";
 import { listLegacyMembers, type Member } from "@/lib/legacy-members";
 import { thDate } from "@/lib/format";
 import type { RowDataPacket } from "mysql2";
+import OfficeMemberForm from "./OfficeMemberForm";
 
 export const metadata: Metadata = { title: "สมาชิก Office" };
 export const dynamic = "force-dynamic";
@@ -27,8 +28,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   } catch { /* no demo fallback or raw database errors */ }
   const pageLink = (p: number) => `/customers?${new URLSearchParams({ ...(q ? {q} : {}), page:String(p) })}`;
   return <div className="mx-auto max-w-6xl space-y-5">
-    <header><h1 className="text-xl font-semibold tracking-tight">สมาชิก Office</h1><p className="mt-1 text-sm text-muted">ข้อมูลจากฐาน Office เดิม · อ่านอย่างเดียว · แสดงครั้งละ 50 ราย</p></header>
-    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">หน้านี้ยังไม่รองรับเพิ่มหรือแก้ไขสมาชิก กรุณาใช้ระบบ Office เดิมสำหรับการแก้ไขจนกว่าจะเชื่อมและทดสอบครบ</div>
+    <header><h1 className="text-xl font-semibold tracking-tight">สมาชิก Office</h1><p className="mt-1 text-sm text-muted">ข้อมูลจากฐาน Office เดิม · แสดงครั้งละ 50 ราย</p></header>
+    <OfficeMemberForm/>
     <form className="card flex flex-wrap gap-2 p-3"><label htmlFor="member-search" className="sr-only">ค้นหาสมาชิก</label><input id="member-search" name="q" defaultValue={q} maxLength={100} placeholder="ค้นหาชื่อ นามสกุล หรือเบอร์โทร" className="input max-w-sm" /><button className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white">ค้นหา</button></form>
     {!result ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">อ่านข้อมูลสมาชิกจากฐาน Office ไม่สำเร็จ ตรวจการเชื่อมต่อ สิทธิ์ SELECT และโครงสร้าง tb_member ในศูนย์การเชื่อมต่อ ไม่มีการแสดงข้อมูลเดโมแทน</div> : <section aria-label="รายชื่อสมาชิก" className="space-y-4">
       {result.members.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{result.members.map(member => {
