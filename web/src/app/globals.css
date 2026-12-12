@@ -111,3 +111,7 @@ body {
 
 /* The Classic editor body remains tall enough for long promotion details. */
 .lcb-editor .ck-editor__editable_inline { min-height: 300px; color: #1e293b; }
+
+.offer-content img { max-width: 100%; height: auto; }
+.offer-content a { color: #976711; text-decoration: underline; overflow-wrap: anywhere; }
+.offer-content table { display: block; max-width: 100%; overflow-x: auto; }
