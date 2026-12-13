@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadNewsWithAutoSetup,NEWS_CREATE} from '../src/lib/news-auto-setup.ts';
+const error=code=>Object.assign(new Error('private detail'),{code});
+test('existing table: no DDL',async()=>{let created=0;assert.deepEqual(await loadNewsWithAutoSetup(async()=>[{id:1}],async()=>{created++}),{ok:true,rows:[{id:1}]});assert.equal(created,0)});
+test('missing table: fixed additive DDL then re-read',async()=>{let reads=0,sql='';const result=await loadNewsWithAutoSetup(async()=>{if(++reads===1) throw error('ER_NO_SUCH_TABLE');return []},async value=>{sql=value});assert.deepEqual(result,{ok:true,rows:[]});assert.equal(sql,NEWS_CREATE);assert.match(sql,/CREATE TABLE IF NOT EXISTS crm_news/);assert.doesNotMatch(sql,/\b(DROP|ALTER|DELETE)\b/i)});
+test('does not create for connection, schema or read permission failure',async()=>{for(const [code,reason] of [['ECONNREFUSED','connection'],['ER_BAD_FIELD_ERROR','schema'],['ER_TABLEACCESS_DENIED_ERROR','read_denied']]){let created=0;assert.deepEqual(await loadNewsWithAutoSetup(async()=>{throw error(code)},async()=>{created++}),{ok:false,reason});assert.equal(created,0)}});
+test('reports denied DDL and failed re-read',async()=>{assert.deepEqual(await loadNewsWithAutoSetup(async()=>{throw error('ER_NO_SUCH_TABLE')},async()=>{throw error('ER_TABLEACCESS_DENIED_ERROR')}),{ok:false,reason:'create_denied'});let reads=0;assert.deepEqual(await loadNewsWithAutoSetup(async()=>{if(++reads===1)throw error('ER_NO_SUCH_TABLE');throw error('ER_BAD_FIELD_ERROR')},async()=>{}),{ok:false,reason:'schema'})});
