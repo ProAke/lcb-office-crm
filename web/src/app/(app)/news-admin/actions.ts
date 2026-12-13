@@ -12,3 +12,11 @@ export async function saveNews(form: FormData) {
  else await getPool().execute('INSERT INTO crm_news (title,content,event_date,published) VALUES (?,?,?,?)',[title,content,date || null,published]);
  revalidatePath('/news'); revalidatePath('/news-admin'); redirect('/news-admin');
 }
+
+export async function deleteNews(form: FormData) {
+ const {canDeleteNews} = await import('@/lib/news-delete');
+ const id = canDeleteNews(await getSession(), form.get('id'));
+ if (id === null) throw new Error('Unauthorized or invalid request');
+ await getPool().execute('DELETE FROM crm_news WHERE id=?', [id]);
+ revalidatePath('/news'); revalidatePath('/news-admin'); redirect('/news-admin');
+}
