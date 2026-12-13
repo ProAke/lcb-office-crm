@@ -19,3 +19,15 @@ test('compares state and generates S256 challenge', () => {
   assert.equal(challenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'), 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
   assert.match(MEMBER_BY_LINE_QUERY, /WHERE `line_user_id` = \? LIMIT 2/);
 });
+
+test('member login diagnostics show only field names and states, no credential values', async () => {
+  const {memberLoginChecks} = await import('../src/lib/line/member-login.ts');
+  const broken={...env, LINE_LOGIN_CHANNEL_SECRET:'  sensitive-secret ', LINE_LOGIN_ORIGIN:'https://app.example.com/path', LINE_MEMBER_SESSION_SECRET:''};
+  const checks=memberLoginChecks(broken);
+  assert.deepEqual(checks.map(c=>c.state),['ready','invalid','missing','invalid']);
+  assert.equal(loginConfig(broken),null);
+  assert.equal(JSON.stringify(checks).includes('sensitive-secret'),false);
+  assert.equal(JSON.stringify(checks).includes('1234567890'),false);
+  assert.ok(memberLoginChecks(env).every(c=>c.state==='ready'));
+  assert.equal(loginConfig({...env,LINE_LOGIN_CHANNEL_SECRET:'  '}),null);
+});

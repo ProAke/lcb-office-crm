@@ -5,16 +5,22 @@ export const MEMBER_COOKIE = "lcb_line_member";
 export const CALLBACK_PATH = "/api/member/line/callback";
 export type LoginConfig = { channelId: string; channelSecret: string; origin: string; sessionSecret: string };
 
+export type MemberLoginCheck = { name: string; state: "ready" | "missing" | "invalid" };
+/** Check format only. Never expose credential values or imply LINE accepted them. */
+export function memberLoginChecks(env: NodeJS.ProcessEnv = process.env): MemberLoginCheck[] {
+  const channelId = env.LINE_LOGIN_CHANNEL_ID || "", channelSecret = env.LINE_LOGIN_CHANNEL_SECRET || "", sessionSecret = env.LINE_MEMBER_SESSION_SECRET || "", origin = env.LINE_LOGIN_ORIGIN || "";
+  let validOrigin = false;
+  try { const url = new URL(origin); validOrigin = url.origin === origin && !url.username && !url.password && (url.protocol === "https:" || (env.NODE_ENV !== "production" && url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))); } catch { /* invalid or missing */ }
+  return [
+    {name:"LINE_LOGIN_CHANNEL_ID",state:!channelId?'missing':/^\d{5,32}$/.test(channelId)?'ready':'invalid'},
+    {name:"LINE_LOGIN_CHANNEL_SECRET",state:!channelSecret?'missing':channelSecret.trim()===channelSecret?'ready':'invalid'},
+    {name:"LINE_MEMBER_SESSION_SECRET",state:!sessionSecret?'missing':sessionSecret.length>=32 && sessionSecret.trim()===sessionSecret?'ready':'invalid'},
+    {name:"LINE_LOGIN_ORIGIN",state:!origin?'missing':validOrigin?'ready':'invalid'},
+  ];
+}
 export function loginConfig(env: NodeJS.ProcessEnv = process.env): LoginConfig | null {
-  const channelId = env.LINE_LOGIN_CHANNEL_ID || "";
-  const channelSecret = env.LINE_LOGIN_CHANNEL_SECRET || "";
-  const sessionSecret = env.LINE_MEMBER_SESSION_SECRET || "";
-  const origin = env.LINE_LOGIN_ORIGIN || "";
-  try {
-    const url = new URL(origin);
-    if (!/^\d{5,32}$/.test(channelId) || !channelSecret || sessionSecret.length < 32 || url.origin !== origin || url.username || url.password || (url.protocol !== "https:" && !(env.NODE_ENV !== "production" && url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)))) return null;
-    return { channelId, channelSecret, origin, sessionSecret };
-  } catch { return null; }
+  if (memberLoginChecks(env).some(check => check.state !== 'ready')) return null;
+  return {channelId:env.LINE_LOGIN_CHANNEL_ID!, channelSecret:env.LINE_LOGIN_CHANNEL_SECRET!, origin:env.LINE_LOGIN_ORIGIN!, sessionSecret:env.LINE_MEMBER_SESSION_SECRET!};
 }
 export function randomValue() { return randomBytes(32).toString("base64url"); }
 export function challenge(verifier: string) { return createHash("sha256").update(verifier).digest("base64url"); }
