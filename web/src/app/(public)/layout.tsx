@@ -8,7 +8,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   {label:'สินค้า/บริการ',href:'/shop'},
   {label:'สมาชิก / สะสมคะแนน',href:'/member'},
   {label:'ข่าวสาร',href:'/news'},
-  {label:'รีวิว',href:review || '/reviews'},
+  {label:'รีวิว',href:review},
   {label:'แฟนเพจ',href:facebook || '/contact#facebook'},
   {label:'ติดต่อเรา',href:contact || '/contact'},
  ];

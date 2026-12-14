@@ -9,9 +9,8 @@ function secureUrl(value: string | undefined, facebookOnly = false): string | nu
  } catch { return null; }
 }
 export function publicNavigation(env: NodeJS.ProcessEnv = process.env) {
- const placeId = env.GOOGLE_PLACE_ID;
  return {
-  review: placeId && /^[A-Za-z0-9_-]{1,200}$/.test(placeId) ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}` : null,
+  review: 'https://search.google.com/local/writereview?placeid=ChIJMXEB2gi5AjERV3I1v1oay7s',
   facebook: secureUrl(env.PUBLIC_FACEBOOK_PAGE_URL, true),
   contact: secureUrl(env.PUBLIC_CONTACT_URL),
  };
