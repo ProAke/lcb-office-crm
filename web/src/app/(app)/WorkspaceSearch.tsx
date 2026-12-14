@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 const pages = [
-  ["แดชบอร์ด ภาพรวม", "/dashboard"], ["ปฏิทิน เผยแพร่ โปรโมชั่น ข่าวสาร", "/calendar"],
+  ["แดชบอร์ด ภาพรวม", "/dashboard"], ["สถิติ", "/statistics"], ["ปฏิทิน เผยแพร่ โปรโมชั่น ข่าวสาร", "/calendar"],
   ["ทีมงาน พนักงาน", "/team"], ["ศูนย์บริการ จอง งาน", "/service"],
   ["ลูกค้า CRM", "/customers"], ["สินค้า บริการ", "/products"],
   ["โปรโมชั่น", "/promotions"], ["แชท AI", "/chat"],
