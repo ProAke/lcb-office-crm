@@ -2,12 +2,13 @@ import Link from 'next/link';
 import {publicNavigation} from '@/lib/public-navigation';
 export const dynamic = 'force-dynamic';
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
- const {facebook,contact} = publicNavigation();
+ const {facebook,contact,review} = publicNavigation();
  const items = [
   {label:'โปรโมชั่น',href:'/offers'},
   {label:'สินค้า/บริการ',href:'/shop'},
   {label:'สมาชิก / สะสมคะแนน',href:'/member'},
-  {label:'รีวิว',href:'/news#reviews'},
+  {label:'ข่าวสาร',href:'/news'},
+  {label:'รีวิว',href:review || '/reviews'},
   {label:'แฟนเพจ',href:facebook || '/contact#facebook'},
   {label:'ติดต่อเรา',href:contact || '/contact'},
  ];
