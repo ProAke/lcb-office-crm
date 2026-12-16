@@ -9,7 +9,8 @@
 | โปรโมชั่น | https://app.laemchabanginterautotire.com/offers | อ่าน Office; แชร์ได้ ยังไม่มี claim หรือคะแนนจริง | ได้หลังทดสอบ |
 | รายละเอียดโปร | https://app.laemchabanginterautotire.com/offers/9 | ตัวอย่างรายการ ID 9 ต้องมีและ active จริง ไม่รับประกันข้อมูล | ใช้ URL เฉพาะรายการหลังยืนยัน |
 | สินค้า/บริการ | https://app.laemchabanginterautotire.com/shop | มีรายการสินค้า; หน้าบริการลูกค้าและค้นหาตามรถยังไม่มี | ได้หลังทดสอบ |
-| สมาชิก | https://app.laemchabanginterautotire.com/member | LINE Login แยกต่างหาก เฉพาะสมาชิกที่ผูกแล้ว; ไม่ใช่ LIFF SDK; สมัคร/ผูก/แต้มคงค้าง | ได้หลังทดสอบ LINE Login และ session ใน LINE browser |
+| สมาชิก / สะสมคะแนน (Rich Menu ปัจจุบัน) | https://office.laemchabanginterautotire.com/tirepointplus/ | TirePoint+ ระบบเดิม; หน้าแสดงเข้าสู่ระบบ LINE แต่ยังไม่ได้ตรวจ flow หลัง login. ใช้ลิงก์เดิมจนกว่าการย้ายระบบใหม่จะผ่าน UAT | URL เดิม ไม่ใช่ LIFF URL |
+| สมาชิกระบบใหม่ (เป้าหมายหลังย้าย) | https://app.laemchabanginterautotire.com/member | LINE Login และดูข้อมูลสมาชิกที่เชื่อมแล้ว; สมัคร/ผูกบัญชี/ประวัติคะแนน/แลกคะแนนยังไม่ครบ; โดเมนและการ deploy ต้องยืนยัน | ยังไม่เปลี่ยน Rich Menu มา URL นี้ |
 | ข่าวสาร | https://app.laemchabanginterautotire.com/news | แสดงข่าว; ตรวจ DB และ HTML editor บนจริง | ได้หลังทดสอบ |
 | รีวิวในเว็บ | https://app.laemchabanginterautotire.com/reviews | แยกหน้าใน PR #67 ต้องตั้ง Places API | ได้หลังทดสอบ; เมนูรีวิวใช้ Google โดยตรง |
 | เขียนรีวิว Google | https://search.google.com/local/writereview?placeid=ChIJMXEB2gi5AjERV3I1v1oay7s | URL ที่เจ้าของให้มา | ใช้ URI Rich Menu โดยตรง ไม่ใช่ LIFF endpoint ของแอป |

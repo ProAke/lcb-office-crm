@@ -6,7 +6,14 @@ type Menu = { richMenuId: string; name: string; chatBarText: string; size: { wid
 type Button = { label: string; type: "message" | "uri"; value: string };
 const blank = (): Button => ({ label: "", type: "message", value: "" });
 const endpoint = "/api/line/rich-menu";
-const preset = (): Button[] => ["โปรโมชั่น", "สมาชิก", "รีวิว Google", "แฟนเพจ Facebook", "แผนที่ร้าน", "ติดต่อเรา"].map(label => ({ label, type: "uri", value: "" }));
+const preset = (): Button[] => [
+  { label: "โปรโมชั่น", type: "uri", value: "" },
+  { label: "สมาชิก", type: "uri", value: "https://office.laemchabanginterautotire.com/tirepointplus/" },
+  { label: "รีวิว Google", type: "uri", value: "" },
+  { label: "แฟนเพจ Facebook", type: "uri", value: "" },
+  { label: "แผนที่ร้าน", type: "uri", value: "" },
+  { label: "ติดต่อเรา", type: "uri", value: "" },
+];
 
 export default function RichMenuManager({ canEdit }: { canEdit: boolean }) {
   const [menus, setMenus] = useState<Menu[]>([]);
