@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
+import { canUseOperationalActions } from "@/lib/action-access";
 import {
   advanceBooking,
   advanceJob,
@@ -14,6 +16,7 @@ export async function createBookingAction(
   _prev: BookingFormState,
   formData: FormData,
 ): Promise<BookingFormState> {
+  if (!canUseOperationalActions(await getSession())) return { error: "ไม่มีสิทธิ์ดำเนินการ กรุณาเข้าสู่ระบบด้วยบัญชีทีมงาน" };
   const name = String(formData.get("customerName") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const date = String(formData.get("date") ?? "");
@@ -37,17 +40,20 @@ export async function createBookingAction(
 }
 
 export async function advanceBookingAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   advanceBooking(Number(formData.get("id")));
   revalidatePath("/service");
   revalidatePath("/dashboard");
 }
 
 export async function cancelBookingAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   cancelBooking(Number(formData.get("id")));
   revalidatePath("/service");
 }
 
 export async function advanceJobAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   advanceJob(Number(formData.get("id")));
   revalidatePath("/service");
   revalidatePath("/dashboard");

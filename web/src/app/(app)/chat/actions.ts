@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
+import { canUseOperationalActions } from "@/lib/action-access";
 import {
   appendIncomingMessage,
   appendOutgoingMessage,
@@ -14,6 +16,7 @@ export type ChatFormState = { error?: string };
 
 /** เจ้าหน้าที่ตอบกลับเอง */
 export async function sendReplyAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   const id = Number(formData.get("conversationId"));
   const text = String(formData.get("text") ?? "").trim();
   if (!id || !text) return;
@@ -23,6 +26,7 @@ export async function sendReplyAction(formData: FormData): Promise<void> {
 
 /** ให้ AI วิเคราะห์ข้อความล่าสุดของลูกค้า แล้วตอบกลับ */
 export async function askAiAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   const id = Number(formData.get("conversationId"));
   const conv = getConversation(id);
   if (!conv) return;
@@ -35,6 +39,7 @@ export async function askAiAction(formData: FormData): Promise<void> {
 }
 
 export async function toggleAiAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   const id = Number(formData.get("conversationId"));
   const conv = getConversation(id);
   if (!conv) return;
@@ -43,6 +48,7 @@ export async function toggleAiAction(formData: FormData): Promise<void> {
 }
 
 export async function markReadAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   markConversationRead(Number(formData.get("conversationId")));
   revalidatePath("/chat");
 }
@@ -52,6 +58,7 @@ export async function markReadAction(formData: FormData): Promise<void> {
  * ถ้าห้องนี้เปิด AI อัตโนมัติ → AI ตอบทันทีตาม flow จริง
  */
 export async function simulateIncomingAction(formData: FormData): Promise<void> {
+  if (!canUseOperationalActions(await getSession())) return;
   const id = Number(formData.get("conversationId"));
   const text = String(formData.get("text") ?? "").trim();
   if (!id || !text) return;
