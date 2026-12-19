@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createCustomer, updateCustomer } from "@/lib/crm/repo";
 import type { Tier } from "@/lib/crm/types";
+import { getSession } from "@/lib/session";
+import { canUseAdminActions } from "@/lib/action-access";
 
 export type FormState = { error?: string };
 
@@ -11,6 +13,7 @@ export async function createCustomerAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  if (!canUseAdminActions(await getSession())) return { error: "เฉพาะผู้ดูแลระบบที่เข้าสู่ระบบแล้วเท่านั้น" };
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   if (!name || !phone) return { error: "กรุณากรอกชื่อและเบอร์โทร" };
@@ -38,6 +41,7 @@ export async function updateCustomerAction(
   id: number,
   formData: FormData,
 ): Promise<void> {
+  if (!canUseAdminActions(await getSession())) return;
   const tier = String(formData.get("tier") ?? "new") as Tier;
   updateCustomer(id, {
     name: String(formData.get("name") ?? "").trim(),

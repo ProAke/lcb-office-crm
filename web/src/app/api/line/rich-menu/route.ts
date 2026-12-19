@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { channelConfig } from "@/lib/channel-config";
 import { getSession } from "@/lib/session";
+import { canUseAdminActions } from "@/lib/action-access";
 import { richMenuBounds } from "@/lib/line/rich-menu-layout";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,8 @@ function token() { return channelConfig("line").token?.trim(); }
 async function authorize(write = false) {
   const user = await getSession();
   if (!user) return NextResponse.json({ error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
-  if (write && user.role !== "admin") return NextResponse.json({ error: "เฉพาะผู้ดูแลระบบเท่านั้น" }, { status: 403 });
+  if (user.bootstrap) return NextResponse.json({ error: "บัญชีตั้งค่าเริ่มต้นไม่สามารถเชื่อมต่อช่องทางจริงได้" }, { status: 403 });
+  if (write && !canUseAdminActions(user)) return NextResponse.json({ error: "เฉพาะผู้ดูแลระบบเท่านั้น" }, { status: 403 });
   if (!token()) return NextResponse.json({ error: "ยังไม่ได้ตั้งค่า LINE_CHANNEL_ACCESS_TOKEN บนเซิร์ฟเวอร์" }, { status: 503 });
   return null;
 }

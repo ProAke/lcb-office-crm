@@ -5,6 +5,7 @@ import { createPost, setPostChannelResult, syncPostMetrics } from "@/lib/crm/rep
 import { publishToChannel } from "@/lib/channels";
 import type { ChannelName } from "@/lib/crm/types";
 import { getSession } from "@/lib/session";
+import { canUseAdminActions } from "@/lib/action-access";
 
 export type PublishFormState = { error?: string; results?: string[] };
 
@@ -13,7 +14,7 @@ export async function createAndPublishPostAction(
   formData: FormData,
 ): Promise<PublishFormState> {
   const user = await getSession();
-  if (user?.role !== "admin") return { error: "เฉพาะผู้ดูแลระบบเท่านั้นที่เผยแพร่ได้" };
+  if (!canUseAdminActions(user)) return { error: "เฉพาะผู้ดูแลระบบเท่านั้นที่เผยแพร่ได้" };
   if (formData.get("confirmPublish") !== "yes") return { error: "กรุณายืนยันก่อนส่งไปช่องทางจริง" };
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
@@ -47,7 +48,7 @@ export async function createAndPublishPostAction(
 /** "ดึงข้อมูลกลับ" — ซิงก์ยอด reach/clicks จากทุกช่องทางเข้าระบบ */
 export async function syncMetricsAction(formData: FormData): Promise<void> {
   const user = await getSession();
-  if (user?.role !== "admin" || process.env.NODE_ENV === "production") return;
+  if (!canUseAdminActions(user) || process.env.NODE_ENV === "production") return;
   syncPostMetrics(Number(formData.get("id")));
   revalidatePath("/publish");
   revalidatePath("/promotions");
