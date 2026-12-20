@@ -1,16 +1,36 @@
 import Link from 'next/link';
-import {publicNavigation} from '@/lib/public-navigation';
+import PublicMobileMenu from '@/components/PublicMobileMenu';
+import { publicNavigation } from '@/lib/public-navigation';
+
 export const dynamic = 'force-dynamic';
+
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
- const {facebook,review} = publicNavigation();
- const items = [
-  {label:'โปรโมชั่น',href:'/offers'},
-  {label:'สินค้า/บริการ',href:'/shop'},
-  {label:'สมาชิก / สะสมคะแนน',href:'/member'},
-  {label:'ข่าวสาร',href:'/news'},
-  {label:'รีวิว',href:review},
-  {label:'แฟนเพจ',href:facebook},
-  {label:'ติดต่อเรา',href:'/contactus'},
- ];
- return <><header className="border-b border-slate-200 bg-white"><div className="mx-auto max-w-6xl px-5 py-4"><Link href="/offers" className="text-sm font-bold tracking-wide text-[#172b3d]">LAEM CHABANG INTER AUTO TIRE</Link><nav aria-label="เมนูลูกค้า" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-[#263d50]">{items.map(item=><Link key={item.label} href={item.href} className="inline-flex min-h-11 items-center hover:text-[#a16b0c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a16b0c]">{item.label}</Link>)}</nav></div></header>{children}</>;
+  const { facebook, review } = publicNavigation();
+  const items = [
+    { label: 'โปรโมชั่น', href: '/offers' },
+    { label: 'สินค้า/บริการ', href: '/shop' },
+    { label: 'สมาชิก / สะสมคะแนน', href: '/member' },
+    { label: 'ข่าวสาร', href: '/news' },
+    { label: 'รีวิว', href: review },
+    { label: 'แฟนเพจ', href: facebook },
+    { label: 'ติดต่อเรา', href: '/contactus' },
+  ];
+
+  return <>
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#101c2a] text-white shadow-sm">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-5">
+        <Link href="/offers" className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6bf53]" aria-label="Laem Chabang Inter Auto Tire — หน้าหลัก">
+          <span aria-hidden="true" className="grid h-10 w-11 shrink-0 place-items-center rounded-md bg-[#f2ac28] text-sm font-black italic text-[#102033]">LCB</span>
+          <span className="text-[10px] font-bold uppercase leading-tight tracking-[.12em] sm:text-[11px]">Laem Chabang<br /><span className="text-[#e7b74e]">Inter Auto Tire</span></span>
+        </Link>
+
+        <nav aria-label="เมนูลูกค้า" className="hidden items-center gap-1 lg:flex">
+          {items.map(item => <Link key={item.label} href={item.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-white/90 transition hover:bg-white/10 hover:text-[#f6bf53] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6bf53] xl:px-3 xl:text-sm">{item.label}</Link>)}
+        </nav>
+
+        <PublicMobileMenu items={items} />
+      </div>
+    </header>
+    {children}
+  </>;
 }
