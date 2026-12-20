@@ -11,10 +11,13 @@ test('public navigation uses one branded dark header instead of a separate white
   assert.doesNotMatch(source, /border-slate-200 bg-white/);
 });
 
-test('mobile navigation exposes all destinations in an accessible hamburger disclosure', () => {
-  assert.match(source, /<details className="relative lg:hidden">/);
-  assert.match(source, /<summary aria-label="เปิดเมนูนำทาง"/);
-  assert.match(source, /<nav aria-label="เมนูลูกค้า"/);
+test('mobile navigation keeps all public destinations in the responsive hamburger menu', () => {
+  const mobileMenu = readFileSync(resolve(import.meta.dirname, '../src/components/PublicMobileMenu.tsx'), 'utf8');
+  assert.match(source, /<PublicMobileMenu items=\{items\} \/>/);
+  assert.match(mobileMenu, /aria-expanded=\{open\}/);
+  assert.match(mobileMenu, /aria-controls="public-mobile-navigation"/);
+  assert.match(mobileMenu, /Escape/);
+  assert.match(mobileMenu, /onClick=\{\(\) => setOpen\(false\)\}/);
   for (const href of ["'/offers'", "'/shop'", "'/member'", "'/news'", "'/contactus'"]) assert.ok(source.includes(href), `${href} remains in navigation`);
   assert.match(source, /facebook/);
   assert.match(source, /review/);
