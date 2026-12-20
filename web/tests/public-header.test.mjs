@@ -5,10 +5,13 @@ import { resolve } from 'node:path';
 
 const source = readFileSync(resolve(import.meta.dirname, '../src/app/(public)/layout.tsx'), 'utf8');
 
-test('public navigation uses one branded dark header instead of a separate white strip', () => {
+test('public pages use one branded dark header without a duplicate nested customer header', () => {
   assert.match(source, /<header className="sticky top-0[^\"]*bg-\[#101c2a\]/);
   assert.match(source, /Laem Chabang/);
   assert.doesNotMatch(source, /border-slate-200 bg-white/);
+  const customerLayout = readFileSync(resolve(import.meta.dirname, '../src/components/CustomerLayout.tsx'), 'utf8');
+  assert.doesNotMatch(customerLayout, /<header|<nav/);
+  assert.match(customerLayout, /<footer/);
 });
 
 test('mobile navigation keeps all public destinations in the responsive hamburger menu', () => {
