@@ -1,4 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- Local membership hero. */
+/* eslint-disable @next/next/no-img-element -- Local member landing image is rendered directly. */
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import type { RowDataPacket } from "mysql2";
@@ -6,8 +7,17 @@ import { getPool } from "@/lib/db";
 import { MEMBER_BY_LINE_QUERY, MEMBER_COOKIE, loginConfig } from "@/lib/line/member-login";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "สมาชิก LINE" };
-export default async function MemberPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
+export const metadata = { title: "สมาชิก TirePoint+" };
+
+type MemberPageProps = { searchParams: Promise<{ result?: string }> };
+
+function displayPoints(value: unknown) {
+  if (value == null || value === "") return "—";
+  const points = Number(value);
+  return Number.isFinite(points) && points >= 0 ? points.toLocaleString("th-TH") : "—";
+}
+
+export default async function MemberPage({ searchParams }: MemberPageProps) {
   const config = loginConfig();
   const result = (await searchParams).result;
   let member: RowDataPacket | null = null;
@@ -22,11 +32,66 @@ export default async function MemberPage({ searchParams }: { searchParams: Promi
       }
     } catch { error = true; }
   }
-  return <div className="mx-auto max-w-6xl px-5 py-9 sm:py-14"><div className="mb-9 overflow-hidden rounded-2xl bg-[#172b3d]"><img src="/images/member-benefits.png" alt="บริการดูแลรถสำหรับสมาชิก" className="aspect-[16/7] w-full object-cover" /></div><div className="grid items-start gap-7 md:grid-cols-[1fr_1.2fr]"><header><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">LCB MEMBER</p><h1 className="mt-2 text-3xl font-bold text-[#172b3d] sm:text-4xl">สมาชิกของเรา</h1><p className="mt-4 max-w-md text-sm leading-7 text-slate-600">ดูข้อมูลสมาชิกและคะแนนของคุณได้สะดวก ผ่านบัญชี LINE ที่เชื่อมไว้กับทางร้าน</p></header><section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-bold tracking-[.16em] text-[#a36d10]">MEMBER ACCOUNT</p><h2 className="mt-2 text-xl font-bold">ข้อมูลสมาชิก</h2>
-    {!config && <p className="mt-5 text-sm leading-7 text-slate-600">ยังไม่สามารถเข้าสู่ระบบสมาชิกได้ กรุณาติดต่อร้าน</p>}
-    {config && !member && <div className="mt-5"><p className="text-sm leading-7 text-slate-600">เข้าสู่ระบบด้วย LINE เพื่อดูข้อมูลสมาชิกที่เชื่อม LINE ไว้แล้ว</p><a className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#06a94d] px-5 py-3 text-sm font-semibold text-white sm:w-auto" href="/api/member/line/start">เข้าสู่ระบบด้วย LINE</a></div>}
-    {result === "unlinked" && <p role="status" className="mt-4 text-sm text-amber-800">ไม่พบบัญชีสมาชิกที่เชื่อม LINE นี้ กรุณาติดต่อร้านเพื่อยืนยันตัวตน</p>}
-    {(result === "failed" || error) && <p role="alert" className="mt-4 text-sm text-red-700">ไม่สามารถเข้าสู่ระบบหรืออ่านข้อมูลได้ กรุณาลองใหม่หรือติดต่อร้าน</p>}
-    {member && <div className="mt-6 space-y-5"><div className="rounded-xl bg-[#172b3d] p-5 text-white"><p className="text-xs text-slate-300">ชื่อสมาชิก</p><p className="mt-1 break-words text-lg font-semibold">{String(member.name ?? "")} {String(member.lastname ?? "")}</p><p className="mt-6 text-xs text-slate-300">คะแนนปัจจุบัน</p><p className="mt-1 text-3xl font-bold text-[#f6bf53]">{member.points == null ? "—" : String(member.points)} <span className="text-sm font-normal">คะแนน</span></p></div><form action="/api/member/line/logout" method="post"><button className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium" type="submit">ออกจากระบบสมาชิก</button></form></div>}
-  </section></div></div>;
+  const loginHref = "/api/member/line/start";
+
+  return <main className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
+    <section className="relative mb-8 overflow-hidden rounded-2xl bg-[#172b3d] text-white">
+      <img src="/images/member-benefits.png" alt="สิทธิประโยชน์สำหรับสมาชิก TirePoint+" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+      <div className="relative bg-gradient-to-r from-[#102538]/95 via-[#102538]/85 to-[#102538]/45 px-6 py-9 sm:px-10 sm:py-12">
+        <p className="text-xs font-bold tracking-[.22em] text-[#f6bf53]">LCB MEMBER · TIREPOINT+</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">สมาชิกและสะสมคะแนน</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-white/85">สมัครหรือเข้าสู่ระบบด้วย LINE เพื่อดูบัญชีสมาชิกและคะแนนที่เชื่อมกับทางร้าน</p>
+        <nav aria-label="ส่วนสมาชิก" className="mt-6 flex flex-wrap gap-2">
+          <a href="#register" className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">ลงทะเบียน</a>
+          <a href="#member-account" className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">หน้าสมาชิก</a>
+        </nav>
+      </div>
+    </section>
+
+    {(result === "ok" && member) && <p role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">เข้าสู่ระบบ LINE สำเร็จ แสดงข้อมูลสมาชิกที่เชื่อมบัญชีไว้แล้ว</p>}
+    {result === "unlinked" && <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">LINE นี้ยังไม่พบการเชื่อมกับสมาชิกเดิม จึงยังไม่แสดงหรือผูกข้อมูลด้วยชื่อ/เบอร์โทรอัตโนมัติ การสมัครสมาชิกออนไลน์จะเปิดหลังร้านยืนยันขั้นตอนยืนยันตัวตนและกติกาสมาชิก</p>}
+    {(result === "failed" || error) && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">ไม่สามารถเข้าสู่ระบบหรืออ่านข้อมูลสมาชิกได้ กรุณาลองใหม่ภายหลัง หรือติดต่อร้าน</p>}
+
+    <div className="grid items-stretch gap-5 lg:grid-cols-2">
+      <section id="register" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 font-bold text-emerald-700">01</span><div><p className="text-xs font-bold tracking-widest text-emerald-700">REGISTER</p><h2 className="text-xl font-bold text-[#172b3d]">ลงทะเบียนสมาชิก</h2></div></div>
+        <p className="mt-4 text-sm leading-7 text-slate-600">การสมัครจะเริ่มจากยืนยันบัญชี LINE แล้วจึงกรอกข้อมูลและให้ร้านตรวจสอบ เพื่อป้องกันบัญชีซ้ำหรือผูกข้อมูลผิดคน</p>
+        <ol className="mt-5 space-y-3 text-sm text-slate-700">
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">1.</span><span>ยืนยันตัวตนด้วย LINE</span></li>
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">2.</span><span>กรอกข้อมูลสมาชิกที่จำเป็นและตรวจความถูกต้อง</span></li>
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">3.</span><span>อ่านเงื่อนไขและความเป็นส่วนตัวก่อนส่งคำขอ</span></li>
+        </ol>
+        {config ? <a href={loginHref} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#06a94d] px-5 py-3 text-sm font-bold text-white hover:bg-[#058c40] sm:w-auto">ยืนยันบัญชี LINE / ตรวจสอบสมาชิก</a> : <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">ระบบลงทะเบียนยังไม่พร้อมใช้งาน กรุณาติดต่อร้าน ขณะนี้ยังไม่ได้เปิดแบบฟอร์มบันทึกสมาชิกจริง</p>}
+        <div className="mt-5 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-600">หมายเหตุ: LINE Login ในขณะนี้ใช้ตรวจบัญชีสมาชิกที่เชื่อมไว้แล้วเท่านั้น ยังไม่สร้างสมาชิกใหม่หรือเชื่อมบัญชีด้วยเบอร์โทรอัตโนมัติ ร้านต้องอนุมัติกระบวนการสมัครและเอกสารนโยบายก่อนเปิดรับสมัคร</div>
+        <div className="mt-4 flex gap-4 text-xs"><Link href="/privacy" className="text-[#87600f] underline">นโยบายความเป็นส่วนตัว</Link><Link href="/terms" className="text-[#87600f] underline">เงื่อนไขการใช้บริการ</Link></div>
+      </section>
+
+      <section id="member-account" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 font-bold text-amber-700">02</span><div><p className="text-xs font-bold tracking-widest text-[#a36d10]">MEMBER AREA</p><h2 className="text-xl font-bold text-[#172b3d]">หน้าสมาชิก</h2></div></div>
+        {member ? <>
+          <div className="mt-5 rounded-xl bg-[#172b3d] p-5 text-white"><p className="text-xs text-slate-300">สมาชิก</p><p className="mt-1 break-words text-lg font-semibold">{String(member.name ?? "")} {String(member.lastname ?? "")}</p><p className="mt-5 text-xs text-slate-300">คะแนนปัจจุบันจากระบบสมาชิก</p><p className="mt-1 text-3xl font-bold text-[#f6bf53]">{displayPoints(member.points)} <span className="text-sm font-normal">คะแนน</span></p></div>
+          <form action="/api/member/line/logout" method="post" className="mt-4"><button className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" type="submit">ออกจากระบบสมาชิก</button></form>
+        </> : <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
+          <p className="font-semibold text-slate-800">เข้าสู่ระบบเพื่อดูยอดคะแนนจริง</p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">ยอดคงเหลือจะแสดงเมื่อยืนยัน LINE และพบสมาชิกที่เชื่อมไว้แล้วเท่านั้น ไม่มีการใช้แต้มตัวอย่างแทนข้อมูลจริง</p>
+          {config && <a href={loginHref} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-[#06a94d] px-4 py-2 text-sm font-semibold text-[#06783b] hover:bg-emerald-50">เข้าสู่ระบบด้วย LINE</a>}
+        </div>}
+      </section>
+    </div>
+
+    <section className="mt-8">
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">MEMBER BENEFITS</p><h2 className="mt-1 text-xl font-bold text-[#172b3d]">สิทธิประโยชน์และบริการสมาชิก</h2></div><p className="text-xs text-slate-500">แสดงสถานะตามฟังก์ชันที่พร้อมใช้งานจริง</p></div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">★</span><h3 className="mt-2 font-bold">คะแนนสะสม</h3><p className="mt-2 text-sm leading-6 text-slate-600">ดูยอดปัจจุบันได้เมื่อบัญชี LINE เชื่อมกับสมาชิกแล้ว</p></article>
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">↻</span><h3 className="mt-2 font-bold">ประวัติคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">ยังไม่เปิดแสดงประวัติ เนื่องจากระบบ ledger ยังไม่ได้รับการยืนยันและเชื่อมต่อ</p></article>
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🎁</span><h3 className="mt-2 font-bold">ของรางวัลและแลกคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">รอร้านยืนยันรายการรางวัล อัตราแลก และวิธีอนุมัติก่อนเปิดใช้</p></article>
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🚗</span><h3 className="mt-2 font-bold">รถและประวัติบริการ</h3><p className="mt-2 text-sm leading-6 text-slate-600">ข้อมูลรถและประวัติบริการยังไม่แสดงในหน้าสมาชิกนี้</p></article>
+      </div>
+    </section>
+
+    <aside className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950">
+      <h2 className="font-bold">ก่อนเปิดสมัครและสะสมคะแนนจริง</h2>
+      <p className="mt-1">ร้านต้องยืนยันวิธีสมัคร/ตรวจสอบตัวตน อัตราสะสม วันหมดอายุ วิธีคืนหรือปรับแต้ม ของรางวัล และนโยบายข้อมูลส่วนบุคคลก่อน ระบบนี้ไม่แสดงกติกาหรือตัวเลขที่ยังไม่ได้รับอนุมัติ</p>
+    </aside>
+  </main>;
 }
