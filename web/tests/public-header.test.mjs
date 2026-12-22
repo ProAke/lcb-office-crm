@@ -14,14 +14,25 @@ test('public pages use one branded dark header without a duplicate nested custom
   assert.match(customerLayout, /<footer/);
 });
 
-test('mobile navigation keeps all public destinations in the responsive hamburger menu', () => {
+test('customer menu uses the requested order and hides news from navigation', () => {
+  const start = source.indexOf('const items = [');
+  const end = source.indexOf('];', start);
+  assert.notEqual(start, -1);
+  const menuItems = source.slice(start, end);
+  const labels = [...menuItems.matchAll(/label: '([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(labels, ['โปรโมชั่น', 'สินค้า', 'รีวิว', 'สะสมคะแนน', 'แผนที่ร้าน', 'ติดต่อเรา']);
+  assert.match(menuItems, /https:\/\/office\.laemchabanginterautotire\.com\/tirepointplus\//);
+  const navigation = readFileSync(resolve(import.meta.dirname, '../src/lib/public-navigation.ts'), 'utf8');
+  assert.match(navigation, /maps: 'https:\/\/www\.google\.com\/maps\/search/);
+  assert.match(navigation, /query_place_id=ChIJMXEB2gi5AjERV3I1v1oay7s/);
+  assert.doesNotMatch(menuItems, /ข่าวสาร/);
+});
+
+test('mobile navigation keeps requested destinations in the responsive hamburger menu', () => {
   const mobileMenu = readFileSync(resolve(import.meta.dirname, '../src/components/PublicMobileMenu.tsx'), 'utf8');
   assert.match(source, /<PublicMobileMenu items=\{items\} \/>/);
   assert.match(mobileMenu, /aria-expanded=\{open\}/);
   assert.match(mobileMenu, /aria-controls="public-mobile-navigation"/);
   assert.match(mobileMenu, /Escape/);
   assert.match(mobileMenu, /onClick=\{\(\) => setOpen\(false\)\}/);
-  for (const href of ["'/offers'", "'/shop'", "'/member'", "'/news'", "'/contactus'"]) assert.ok(source.includes(href), `${href} remains in navigation`);
-  assert.match(source, /facebook/);
-  assert.match(source, /review/);
 });
