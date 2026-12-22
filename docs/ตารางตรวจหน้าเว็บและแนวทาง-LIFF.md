@@ -1,6 +1,8 @@
 # ตารางตรวจหน้าลูกค้า หลังบ้าน และแนวทาง LINE LIFF
 
-ตรวจจาก source บน branch ของ PR #67 ไม่ใช่การตรวจ production หรือยืนยัน deployment/ข้อมูลจริง URL ภายในตารางใช้โดเมนเป้าหมาย https://app.laemchabanginterautotire.com; หน้าที่เพิ่มใน PR #67 จะใช้ได้หลัง merge, deploy และทดสอบเท่านั้น
+ตารางนี้เป็น inventory จาก source code ไม่ใช่การยืนยันการ deploy หรือข้อมูล production URL ภายในใช้โดเมนเป้าหมาย https://app.laemchabanginterautotire.com
+
+เมนูหลักหน้าบ้านเรียงตามที่เจ้าของขอ: **โปรโมชั่น → สินค้า → รีวิว → สะสมคะแนน → แผนที่ร้าน → ติดต่อเรา**. ข่าวสารยังเข้าผ่าน `/news` ได้โดยตรง แต่ซ่อนไว้จากเมนูหลักชั่วคราว. เมนูสะสมคะแนนชี้ไป TirePoint+ เดิมตามที่ยืนยันไว้
 
 ## หน้าลูกค้า และ Endpoint URL ที่เสนอสำหรับลงทะเบียน LIFF
 
@@ -11,9 +13,10 @@
 | สินค้า/บริการ | https://app.laemchabanginterautotire.com/shop | มีรายการสินค้า; หน้าบริการลูกค้าและค้นหาตามรถยังไม่มี | ได้หลังทดสอบ |
 | สมาชิก / สะสมคะแนน (Rich Menu ปัจจุบัน) | https://office.laemchabanginterautotire.com/tirepointplus/ | TirePoint+ ระบบเดิม; หน้าแสดงเข้าสู่ระบบ LINE แต่ยังไม่ได้ตรวจ flow หลัง login. ใช้ลิงก์เดิมจนกว่าการย้ายระบบใหม่จะผ่าน UAT | URL เดิม ไม่ใช่ LIFF URL |
 | สมาชิกระบบใหม่ (เป้าหมายหลังย้าย) | https://app.laemchabanginterautotire.com/member | LINE Login และดูข้อมูลสมาชิกที่เชื่อมแล้ว; สมัคร/ผูกบัญชี/ประวัติคะแนน/แลกคะแนนยังไม่ครบ; โดเมนและการ deploy ต้องยืนยัน | ยังไม่เปลี่ยน Rich Menu มา URL นี้ |
-| ข่าวสาร | https://app.laemchabanginterautotire.com/news | แสดงข่าว; ตรวจ DB และ HTML editor บนจริง | ได้หลังทดสอบ |
-| รีวิวในเว็บ | https://app.laemchabanginterautotire.com/reviews | แยกหน้าใน PR #67 ต้องตั้ง Places API | ได้หลังทดสอบ; เมนูรีวิวใช้ Google โดยตรง |
-| เขียนรีวิว Google | https://search.google.com/local/writereview?placeid=ChIJMXEB2gi5AjERV3I1v1oay7s | URL ที่เจ้าของให้มา | ใช้ URI Rich Menu โดยตรง ไม่ใช่ LIFF endpoint ของแอป |
+| ข่าวสาร (ซ่อนจากเมนูหลักชั่วคราว) | https://app.laemchabanginterautotire.com/news | แสดงข่าว; ตรวจ DB และ HTML editor บนจริง; ยังเปิด URL โดยตรงได้ | ได้หลังทดสอบ |
+| รีวิวในเว็บ | https://app.laemchabanginterautotire.com/reviews | หน้ารวมรีวิว ต้องตั้ง Places API; เมนูหลักรีวิวเปิด Google โดยตรง | ได้หลังทดสอบ |
+| เขียนรีวิว Google (เมนูหลัก) | https://search.google.com/local/writereview?placeid=ChIJMXEB2gi5AjERV3I1v1oay7s | URL ที่เจ้าของให้มา | เปิด Google โดยตรง ไม่ใช่ LIFF endpoint ของแอป |
+| แผนที่ร้าน (เมนูหลัก) | https://www.google.com/maps/search/?api=1&query=Laem%20Chabang%20Inter%20Auto%20Tire&query_place_id=ChIJMXEB2gi5AjERV3I1v1oay7s | สร้างจาก Place ID เดียวกับลิงก์รีวิว Google ที่เจ้าของให้; ควรให้เจ้าของยืนยันว่าปักหมุดถูกสาขา | เปิด Google Maps โดยตรง |
 | แฟนเพจ | https://m.facebook.com/Laemchabanginterautotire | URL ที่เจ้าของให้มา | ใช้ URI ตรง ไม่ใช่ LIFF endpoint ของแอป |
 | ติดต่อเรา | https://app.laemchabanginterautotire.com/contactus | PR #67 มีแฟนเพจ; รอเบอร์ ที่อยู่ เวลาทำการ | ได้หลังทดสอบ |
 | Privacy / Terms | https://app.laemchabanginterautotire.com/privacy และ https://app.laemchabanginterautotire.com/terms | เป็นร่าง ต้องอนุมัติ | ไม่ใช่เมนู LIFF หลัก |
