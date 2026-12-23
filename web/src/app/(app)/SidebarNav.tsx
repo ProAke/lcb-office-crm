@@ -39,6 +39,7 @@ const NAV: { section: string; items: Item[] }[] = [
         icon: "M16 19v-1a4 4 0 0 0-8 0v1M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
       },
       { href: "/loyalty", label: "สะสมคะแนนสมาชิก", badge: "Ledger", icon: "M12 3v18m9-9H3m14.5-6.5a6 6 0 0 0-11 2M6.5 17.5a6 6 0 0 0 11-2" },
+      { href: "/shop-orders", label: "คำขอซื้อออนไลน์", icon: "M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01" },
       {
         href: "/products",
         label: "สินค้า & บริการ",
