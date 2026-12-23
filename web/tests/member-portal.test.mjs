@@ -19,7 +19,7 @@ test('registration copy does not promise unimplemented member creation or automa
 
 test('member balance comes from linked member data and invalid values are not invented', () => {
   assert.match(page, /MEMBER_BY_LINE_QUERY/);
-  assert.match(page, /displayPoints\(member\.points\)/);
+  assert.match(page, /ledgerReady \? ledger\?\.balance : member\.points/);
   assert.match(page, /Number\.isFinite\(points\) && points >= 0/);
   assert.match(page, /ไม่มีการใช้แต้มตัวอย่างแทนข้อมูลจริง/);
 });
