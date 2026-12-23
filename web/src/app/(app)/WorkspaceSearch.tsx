@@ -6,7 +6,7 @@ import { useState } from "react";
 const pages = [
   ["แดชบอร์ด ภาพรวม", "/dashboard"], ["สถิติ", "/statistics"], ["ปฏิทิน เผยแพร่ โปรโมชั่น ข่าวสาร", "/calendar"],
   ["ทีมงาน พนักงาน", "/team"], ["ศูนย์บริการ จอง งาน", "/service"],
-  ["ลูกค้า CRM", "/customers"], ["สินค้า บริการ", "/products"],
+  ["ลูกค้า CRM", "/customers"], ["สินค้า บริการ", "/products"], ["คำขอซื้อออนไลน์ คำสั่งซื้อ", "/shop-orders"],
   ["โปรโมชั่น", "/promotions"], ["แชท AI", "/chat"],
   ["LINE Rich Menu", "/line-rich-menu"], ["การตั้งค่า การเชื่อมต่อ", "/settings"],
 ];

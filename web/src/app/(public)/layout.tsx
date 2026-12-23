@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import PublicMobileMenu from '@/components/PublicMobileMenu';
+import { ShopCartLink } from '@/components/ShopCartControls';
 import { publicNavigation } from '@/lib/public-navigation';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           {items.map(item => <Link key={item.label} href={item.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-white/90 transition hover:bg-white/10 hover:text-[#f6bf53] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6bf53] xl:px-3 xl:text-sm">{item.label}</Link>)}
         </nav>
 
-        <PublicMobileMenu items={items} />
+        <div className="flex shrink-0 items-center gap-2"><ShopCartLink /><PublicMobileMenu items={items} /></div>
       </div>
     </header>
     {children}
