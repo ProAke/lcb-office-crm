@@ -32,7 +32,20 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
       }
     } catch { error = true; }
   }
+  let ledger: { balance: number; entries: RowDataPacket[] } | null = null;
+  let ledgerReady = false;
+  if (member) {
+    try {
+      const memberId = Number(member.id);
+      const [balanceRows] = await getPool().execute<RowDataPacket[]>("SELECT COALESCE(SUM(points_delta),0) AS balance FROM crm_loyalty_points_ledger WHERE member_id = ?", [memberId]);
+      const [entries] = await getPool().execute<RowDataPacket[]>("SELECT id,entry_type,source,source_reference,points_delta,note,created_at FROM crm_loyalty_points_ledger WHERE member_id = ? ORDER BY id DESC LIMIT 50", [memberId]);
+      const balance = Number(balanceRows[0]?.balance ?? 0);
+      if (Number.isSafeInteger(balance) && balance >= 0) { ledger = { balance, entries }; ledgerReady = true; }
+    } catch { /* no DDL or demo fallback: keep the legacy read-only display until migration is installed */ }
+  }
   const loginHref = "/api/member/line/start";
+  const sourceNames: Record<string,string> = { legacy: "ยอดตั้งต้นเดิม", service: "เข้ารับบริการ", online_order: "ซื้อออนไลน์", other: "กิจกรรม/อื่น ๆ", manual: "ปรับโดยผู้ดูแล" };
+  const typeNames: Record<string,string> = { opening: "ยอดตั้งต้น", earn: "ได้รับคะแนน", redeem: "ใช้/แลกคะแนน", reversal: "ปรับย้อนรายการ" };
 
   return <main className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
     <section className="relative mb-8 overflow-hidden rounded-2xl bg-[#172b3d] text-white">
@@ -69,7 +82,8 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
       <section id="member-account" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 font-bold text-amber-700">02</span><div><p className="text-xs font-bold tracking-widest text-[#a36d10]">MEMBER AREA</p><h2 className="text-xl font-bold text-[#172b3d]">หน้าสมาชิก</h2></div></div>
         {member ? <>
-          <div className="mt-5 rounded-xl bg-[#172b3d] p-5 text-white"><p className="text-xs text-slate-300">สมาชิก</p><p className="mt-1 break-words text-lg font-semibold">{String(member.name ?? "")} {String(member.lastname ?? "")}</p><p className="mt-5 text-xs text-slate-300">คะแนนปัจจุบันจากระบบสมาชิก</p><p className="mt-1 text-3xl font-bold text-[#f6bf53]">{displayPoints(member.points)} <span className="text-sm font-normal">คะแนน</span></p></div>
+          <div className="mt-5 rounded-xl bg-[#172b3d] p-5 text-white"><p className="text-xs text-slate-300">สมาชิก</p><p className="mt-1 break-words text-lg font-semibold">{String(member.name ?? "")} {String(member.lastname ?? "")}</p><p className="mt-5 text-xs text-slate-300">{ledgerReady ? "คะแนนคงเหลือในบัญชี ledger" : "คะแนนปัจจุบันจากระบบสมาชิกเดิม"}</p><p className="mt-1 text-3xl font-bold text-[#f6bf53]">{displayPoints(ledgerReady ? ledger?.balance : member.points)} <span className="text-sm font-normal">คะแนน</span></p>{!ledgerReady && <p className="mt-2 text-xs leading-5 text-amber-100">แสดงยอดจากฐานเดิม · ประวัติ ledger จะเปิดเมื่อผู้ดูแลติดตั้ง schema ที่อนุมัติ</p>}</div>
+          {ledgerReady && <div className="mt-5"><h3 className="font-semibold text-[#172b3d]">ประวัติคะแนนล่าสุด</h3>{ledger?.entries.length ? <ol className="mt-3 divide-y divide-slate-100">{ledger.entries.map(entry => {const delta=Number(entry.points_delta);return <li key={String(entry.id)} className="flex items-start justify-between gap-4 py-3"><div className="min-w-0"><p className="text-sm font-medium">{typeNames[String(entry.entry_type)] ?? "รายการคะแนน"} · {sourceNames[String(entry.source)] ?? String(entry.source)}</p><p className="mt-1 break-words text-xs text-slate-500">{String(entry.note || entry.source_reference)} · {new Date(entry.created_at as string | number | Date).toLocaleDateString("th-TH",{timeZone:"Asia/Bangkok"})}</p></div><span className={`shrink-0 text-sm font-bold ${delta < 0 ? "text-red-700" : "text-emerald-700"}`}>{delta > 0 ? "+" : ""}{delta.toLocaleString("th-TH")}</span></li>})}</ol> : <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">ยังไม่มีรายการคะแนน</p>}</div>}
           <form action="/api/member/line/logout" method="post" className="mt-4"><button className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" type="submit">ออกจากระบบสมาชิก</button></form>
         </> : <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
           <p className="font-semibold text-slate-800">เข้าสู่ระบบเพื่อดูยอดคะแนนจริง</p>
@@ -82,8 +96,8 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
     <section className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">MEMBER BENEFITS</p><h2 className="mt-1 text-xl font-bold text-[#172b3d]">สิทธิประโยชน์และบริการสมาชิก</h2></div><p className="text-xs text-slate-500">แสดงสถานะตามฟังก์ชันที่พร้อมใช้งานจริง</p></div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">★</span><h3 className="mt-2 font-bold">คะแนนสะสม</h3><p className="mt-2 text-sm leading-6 text-slate-600">ดูยอดปัจจุบันได้เมื่อบัญชี LINE เชื่อมกับสมาชิกแล้ว</p></article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">↻</span><h3 className="mt-2 font-bold">ประวัติคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">ยังไม่เปิดแสดงประวัติ เนื่องจากระบบ ledger ยังไม่ได้รับการยืนยันและเชื่อมต่อ</p></article>
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">★</span><h3 className="mt-2 font-bold">คะแนนสะสม</h3><p className="mt-2 text-sm leading-6 text-slate-600">{ledgerReady ? "ยอดจากรายการ ledger ที่บันทึกและตรวจสอบได้" : "ยอดจากฐานสมาชิกเดิม · รอเปิดบัญชีประวัติ ledger"}</p></article>
+        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">↻</span><h3 className="mt-2 font-bold">ประวัติคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">{ledgerReady ? "แสดงรายการเพิ่ม ใช้ และปรับย้อนล่าสุดในหน้าสมาชิก" : "ประวัติจะเริ่มตั้งแต่ติดตั้ง ledger; ไม่สามารถสร้างรายการย้อนหลังที่ไม่มีหลักฐานได้"}</p></article>
         <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🎁</span><h3 className="mt-2 font-bold">ของรางวัลและแลกคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">รอร้านยืนยันรายการรางวัล อัตราแลก และวิธีอนุมัติก่อนเปิดใช้</p></article>
         <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🚗</span><h3 className="mt-2 font-bold">รถและประวัติบริการ</h3><p className="mt-2 text-sm leading-6 text-slate-600">ข้อมูลรถและประวัติบริการยังไม่แสดงในหน้าสมาชิกนี้</p></article>
       </div>
