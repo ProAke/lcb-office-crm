@@ -6,6 +6,7 @@ import { hasTextProductStatus } from '@/lib/public-products';
 import { productImage, SHOP_PAGE_SIZE, shopPage } from '@/lib/shop-utils';
 import { shopQuery, CATEGORY_QUERY } from '@/lib/shop-query';
 import { AddToCartButton, ShopCartLink } from '@/components/ShopCartControls';
+import PublicPageHero from '@/components/PublicPageHero';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'สินค้า | Laem Chabang Inter Auto Tire' };
@@ -27,7 +28,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ p
   const hasNext = rows !== null && rows.length > SHOP_PAGE_SIZE;
   const products = rows?.slice(0, SHOP_PAGE_SIZE);
   return <>
-    <section className="bg-[#152739] px-5 py-12 text-white sm:py-16"><div className="mx-auto max-w-6xl"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[11px] font-bold uppercase tracking-[.25em] text-[#f6bf53]">LAEM CHABANG INTER AUTO TIRE</p><h1 className="mt-3 text-3xl font-bold sm:text-5xl">สินค้าสำหรับ<span className="text-[#f6bf53]">รถของคุณ</span></h1><p className="mt-4 text-sm text-slate-200 sm:text-base">เลือกชมสินค้า ใส่ตะกร้า และส่งคำขอสั่งซื้อให้ร้านยืนยัน</p></div><ShopCartLink /></div></div></section>
+    <PublicPageHero eyebrow="SHOP & PRODUCT" title="เลือกสินค้าเพื่อรถที่คุณรัก" description="เลือกชมสินค้าและใส่ตะกร้าได้สะดวก ราคากับความพร้อมของสินค้าจะได้รับการยืนยันจากร้านก่อนสั่งซื้อ" image="workshop"><ShopCartLink /></PublicPageHero>
     <section className="mx-auto max-w-6xl px-5 pt-9">
       {rows !== null && <>
         <div className="mb-9"><div className="mb-4 flex items-end justify-between"><h2 className="text-xl font-bold">เลือกหมวดสินค้า</h2><Link href="/shop" className="text-sm font-medium text-[#976711]">ดูทั้งหมด</Link></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{categories.map(c => { const name = String(c.category), image = productImage(c.image); return <Link key={name} href={`/shop?${new URLSearchParams({ category: name })}`} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="aspect-[3/2] bg-slate-100">{image ? <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs font-bold text-slate-400">LCB</div>}</div><p className="p-3 text-sm font-semibold">{name}</p></Link>; })}</div></div>

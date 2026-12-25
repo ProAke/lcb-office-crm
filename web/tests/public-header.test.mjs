@@ -11,7 +11,10 @@ test('public pages use one branded dark header without a duplicate nested custom
   assert.doesNotMatch(source, /border-slate-200 bg-white/);
   const customerLayout = readFileSync(resolve(import.meta.dirname, '../src/components/CustomerLayout.tsx'), 'utf8');
   assert.doesNotMatch(customerLayout, /<header|<nav/);
-  assert.match(customerLayout, /<footer/);
+  assert.doesNotMatch(customerLayout, /<footer/);
+  const publicFooter = readFileSync(resolve(import.meta.dirname, '../src/components/PublicFooter.tsx'), 'utf8');
+  assert.match(source, /<PublicFooter \/>/);
+  assert.match(publicFooter, /<footer/);
 });
 
 test('customer menu uses the requested order and hides news from navigation', () => {
@@ -20,7 +23,7 @@ test('customer menu uses the requested order and hides news from navigation', ()
   assert.notEqual(start, -1);
   const menuItems = source.slice(start, end);
   const labels = [...menuItems.matchAll(/label: '([^']+)'/g)].map((match) => match[1]);
-  assert.deepEqual(labels, ['โปรโมชั่น', 'สินค้า', 'รีวิว', 'สะสมคะแนน', 'แผนที่ร้าน', 'ติดต่อเรา']);
+  assert.deepEqual(labels, ['โปรโมชั่น', 'สินค้า', 'รีวิว', 'สะสมคะแนน', 'แผนที่ร้าน', 'ติดต่อเรา', 'เกี่ยวกับเรา']);
   assert.match(menuItems, /https:\/\/office\.laemchabanginterautotire\.com\/tirepointplus\//);
   const navigation = readFileSync(resolve(import.meta.dirname, '../src/lib/public-navigation.ts'), 'utf8');
   assert.match(navigation, /maps: 'https:\/\/www\.google\.com\/maps\/search/);

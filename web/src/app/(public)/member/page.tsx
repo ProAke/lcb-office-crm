@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- Local member landing image is rendered directly. */
 import Link from "next/link";
+import PublicPageHero from "@/components/PublicPageHero";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import type { RowDataPacket } from "mysql2";
@@ -47,20 +47,12 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
   const sourceNames: Record<string,string> = { legacy: "ยอดตั้งต้นเดิม", service: "เข้ารับบริการ", online_order: "ซื้อออนไลน์", other: "กิจกรรม/อื่น ๆ", manual: "ปรับโดยผู้ดูแล" };
   const typeNames: Record<string,string> = { opening: "ยอดตั้งต้น", earn: "ได้รับคะแนน", redeem: "ใช้/แลกคะแนน", reversal: "ปรับย้อนรายการ" };
 
-  return <main className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
-    <section className="relative mb-8 overflow-hidden rounded-2xl bg-[#172b3d] text-white">
-      <img src="/images/member-benefits.png" alt="สิทธิประโยชน์สำหรับสมาชิก TirePoint+" className="absolute inset-0 h-full w-full object-cover opacity-35" />
-      <div className="relative bg-gradient-to-r from-[#102538]/95 via-[#102538]/85 to-[#102538]/45 px-6 py-9 sm:px-10 sm:py-12">
-        <p className="text-xs font-bold tracking-[.22em] text-[#f6bf53]">LCB MEMBER · TIREPOINT+</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">สมาชิกและสะสมคะแนน</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-white/85">สมัครหรือเข้าสู่ระบบด้วย LINE เพื่อดูบัญชีสมาชิกและคะแนนที่เชื่อมกับทางร้าน</p>
-        <nav aria-label="ส่วนสมาชิก" className="mt-6 flex flex-wrap gap-2">
-          <a href="#register" className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">ลงทะเบียน</a>
-          <a href="#member-account" className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">หน้าสมาชิก</a>
-        </nav>
-      </div>
-    </section>
-
+  return <>
+    <PublicPageHero eyebrow="LCB MEMBER · TIREPOINT+" title="สมาชิกและสะสมคะแนน" description="เข้าสู่ระบบด้วย LINE เพื่อดูบัญชีสมาชิก คะแนน และประวัติที่เชื่อมกับทางร้าน" image="people">
+      <a href="#register" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/50 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">ลงทะเบียน</a>
+      <a href="#member-account" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#f6bf53] px-5 py-3 text-sm font-bold text-[#142638]">หน้าสมาชิก</a>
+    </PublicPageHero>
+    <main className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
     {(result === "ok" && member) && <p role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">เข้าสู่ระบบ LINE สำเร็จ แสดงข้อมูลสมาชิกที่เชื่อมบัญชีไว้แล้ว</p>}
     {result === "unlinked" && <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">LINE นี้ยังไม่พบการเชื่อมกับสมาชิกเดิม จึงยังไม่แสดงหรือผูกข้อมูลด้วยชื่อ/เบอร์โทรอัตโนมัติ การสมัครสมาชิกออนไลน์จะเปิดหลังร้านยืนยันขั้นตอนยืนยันตัวตนและกติกาสมาชิก</p>}
     {(result === "failed" || error) && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">ไม่สามารถเข้าสู่ระบบหรืออ่านข้อมูลสมาชิกได้ กรุณาลองใหม่ภายหลัง หรือติดต่อร้าน</p>}
@@ -107,5 +99,6 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
       <h2 className="font-bold">ก่อนเปิดสมัครและสะสมคะแนนจริง</h2>
       <p className="mt-1">ร้านต้องยืนยันวิธีสมัคร/ตรวจสอบตัวตน อัตราสะสม วันหมดอายุ วิธีคืนหรือปรับแต้ม ของรางวัล และนโยบายข้อมูลส่วนบุคคลก่อน ระบบนี้ไม่แสดงกติกาหรือตัวเลขที่ยังไม่ได้รับอนุมัติ</p>
     </aside>
-  </main>;
+    </main>
+  </>;
 }
