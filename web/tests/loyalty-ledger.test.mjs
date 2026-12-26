@@ -25,10 +25,11 @@ const command = overrides => ({ memberId: 12, type: 'earn', source: 'service', r
 test('validates safe ids, integral bounded points, supported sources, and required reference', () => {
   assert.equal(validateLoyaltyCommand(command()), null);
   for (const invalid of [
-    command({ memberId: 0 }), command({ actorId: -1 }), command({ points: 0 }), command({ points: 1.5 }),
-    command({ points: 1_000_000_001 }), command({ source: 'unknown' }), command({ reference: ' ' }),
-    command({ note: 'x'.repeat(501) }), command({ type: 'adjust' }),
+    command({ memberId: 0 }), command({ actorId: -1 }), command({ points: 0 }), command({ points: 99 }), command({ points: 5001 }), command({ points: 1.5 }),
+    command({ type: 'redeem', points: 99 }), command({ type: 'redeem', points: 2501 }),
+    command({ source: 'unknown' }), command({ reference: ' ' }), command({ note: 'x'.repeat(501) }), command({ type: 'adjust' }),
   ]) assert.equal(validateLoyaltyCommand(invalid), 'invalid');
+  assert.equal(validateLoyaltyCommand(command({ actorId: 0 })), null);
 });
 
 test('uses a stable but scoped idempotency digest', () => {
@@ -40,8 +41,8 @@ test('records earn and redemption against a lockable legacy member with ledger b
   const db = new FakeConnection();
   const earn = await recordLoyaltyPoints(db, command());
   assert.deepEqual(earn, { ok: true, balance: 150 });
-  const redeem = await recordLoyaltyPoints(db, command({ type: 'redeem', source: 'other', reference: 'REWARD-9', points: 30 }));
-  assert.deepEqual(redeem, { ok: true, balance: 120 });
+  const redeem = await recordLoyaltyPoints(db, command({ type: 'redeem', source: 'other', reference: 'REWARD-9', points: 100 }));
+  assert.deepEqual(redeem, { ok: true, balance: 50 });
 });
 
 test('prevents duplicate references and never permits a negative balance', async () => {
@@ -50,6 +51,15 @@ test('prevents duplicate references and never permits a negative balance', async
   assert.deepEqual(await recordLoyaltyPoints(db, command()), { ok: false, error: 'duplicate' });
   assert.deepEqual(await recordLoyaltyPoints(db, command({ type: 'redeem', reference: 'too-many', points: 151 })), { ok: false, error: 'insufficient' });
   assert.equal(db.balance, 150);
+});
+
+test('caps a new earn balance at five thousand without permitting an oversized entry', async () => {
+  const db = new FakeConnection();
+  db.balance = 4950;
+  assert.deepEqual(await recordLoyaltyPoints(db, command({ reference: 'cap-boundary', points: 100 })), { ok: false, error: 'invalid' });
+  db.balance = 4900;
+  assert.deepEqual(await recordLoyaltyPoints(db, command({ reference: 'cap-exact', points: 100 })), { ok: true, balance: 5000 });
+  assert.equal(db.balance, 5000);
 });
 
 test('office new-member creation routes the existing 100-point welcome credit into ledger only after migration', () => {
