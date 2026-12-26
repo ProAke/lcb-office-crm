@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 
+export const LOYALTY_RULES = { earnMin: 100, earnMax: 5000, balanceMax: 5000, redeemMin: 100, redeemMax: 2500 } as const;
 export const LOYALTY_SOURCES = ["service", "online_order", "other", "manual"] as const;
 export type LoyaltySource = (typeof LOYALTY_SOURCES)[number];
 export type LoyaltyEntryType = "earn" | "redeem";
@@ -18,10 +19,12 @@ export type LoyaltyCommand = {
 export type LoyaltyCommandError = "invalid" | "duplicate" | "insufficient" | "not_found";
 
 export function validateLoyaltyCommand(input: LoyaltyCommand): LoyaltyCommandError | null {
-  if (!Number.isSafeInteger(input.memberId) || input.memberId < 1 || !Number.isSafeInteger(input.actorId) || input.actorId < 1) return "invalid";
+  if (!Number.isSafeInteger(input.memberId) || input.memberId < 1 || !Number.isSafeInteger(input.actorId) || input.actorId < 0) return "invalid";
   if (input.type !== "earn" && input.type !== "redeem") return "invalid";
   if (!(LOYALTY_SOURCES as readonly string[]).includes(input.source)) return "invalid";
-  if (!Number.isSafeInteger(input.points) || input.points < 1 || input.points > 1_000_000_000) return "invalid";
+  const min = input.type === "earn" ? LOYALTY_RULES.earnMin : LOYALTY_RULES.redeemMin;
+  const max = input.type === "earn" ? LOYALTY_RULES.earnMax : LOYALTY_RULES.redeemMax;
+  if (!Number.isSafeInteger(input.points) || input.points < min || input.points > max) return "invalid";
   if (typeof input.reference !== "string" || input.reference.trim().length < 2 || input.reference.trim().length > 160 || /[\u0000-\u001f\u007f]/.test(input.reference)) return "invalid";
   if (typeof input.note !== "string" || input.note.length > 500) return "invalid";
   return null;
@@ -50,6 +53,7 @@ export async function recordLoyaltyPoints(connection: PoolConnection, input: Loy
     const nextBalance = balance + delta;
     if (!Number.isSafeInteger(nextBalance)) return { ok: false, error: "invalid" };
     if (nextBalance < 0) return { ok: false, error: "insufficient" };
+    if (input.type === "earn" && nextBalance > LOYALTY_RULES.balanceMax) return { ok: false, error: "invalid" };
     const idempotency = loyaltyIdempotencyKey(memberId, input.source, input.reference, input.type);
     await connection.execute<ResultSetHeader>(
       "INSERT INTO `crm_loyalty_points_ledger` (`member_id`,`entry_type`,`source`,`source_reference`,`points_delta`,`note`,`actor_id`,`idempotency_key`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

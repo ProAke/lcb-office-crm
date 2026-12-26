@@ -4,11 +4,14 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const page = readFileSync(resolve(import.meta.dirname, '../src/app/(public)/member/page.tsx'), 'utf8');
+const rewards = readFileSync(resolve(import.meta.dirname, '../src/components/MemberRewards.tsx'), 'utf8');
 
 test('member portal separates registration from existing member account and covers key features', () => {
-  for (const marker of ['id="register"', 'id="member-account"', 'คะแนนสะสม', 'ประวัติคะแนน', 'ของรางวัลและแลกคะแนน', 'รถและประวัติบริการ']) {
+  for (const marker of ['id="register"', 'id="member-account"', 'คะแนนสะสม', 'ประวัติคะแนน', 'SHOP &amp; TIREPOINT+', 'ซื้อออนไลน์และใช้คะแนนแลกรางวัล', '100–5,000 คะแนน', '100–2,500 คะแนน']) {
     assert.ok(page.includes(marker), `member page contains ${marker}`);
   }
+  assert.match(rewards, /ของรางวัลและแลกคะแนน|ขอแลก/);
+  assert.match(page, /href="\/shop"/);
 });
 
 test('registration copy does not promise unimplemented member creation or automatic phone linking', () => {

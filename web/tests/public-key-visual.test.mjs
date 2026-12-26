@@ -43,7 +43,8 @@ test('about page recreates the reference page structure with alternating full-wi
   assert.match(about, /contactus/);
 });
 
-test('public root sends unauthenticated visitors to the new public about landing page', () => {
+test('public root directly renders the About page for logged-out visitors and redirects signed-in users', () => {
   const home = readFileSync(resolve(root, 'app/page.tsx'), 'utf8');
-  assert.match(home, /redirect\(session \? "\/dashboard" : "\/about"\)/);
+  assert.match(home, /if \(session\) redirect\("\/dashboard"\)/);
+  assert.match(home, /return <PublicSiteLayout><AboutPage \/><\/PublicSiteLayout>/);
 });

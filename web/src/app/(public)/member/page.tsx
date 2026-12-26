@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PublicPageHero from "@/components/PublicPageHero";
+import MemberRewards from "@/components/MemberRewards";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import type { RowDataPacket } from "mysql2";
@@ -43,6 +44,17 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
       if (Number.isSafeInteger(balance) && balance >= 0) { ledger = { balance, entries }; ledgerReady = true; }
     } catch { /* no DDL or demo fallback: keep the legacy read-only display until migration is installed */ }
   }
+  let rewards: RowDataPacket[] = [];
+  let redemptionRequests: RowDataPacket[] = [];
+  let rewardsReady = false;
+  try {
+    const [catalog] = await getPool().execute<RowDataPacket[]>("SELECT id,title,description,points_cost FROM crm_loyalty_rewards WHERE active=1 ORDER BY points_cost ASC,id ASC LIMIT 50");
+    rewards = catalog; rewardsReady = true;
+    if (member) {
+      const [requests] = await getPool().execute<RowDataPacket[]>("SELECT request_code,reward_title,points_cost,status,created_at FROM crm_loyalty_redemptions WHERE member_id=? ORDER BY id DESC LIMIT 10", [Number(member.id)]);
+      redemptionRequests = requests;
+    }
+  } catch { /* Rewards are unavailable until the owner-approved rewards migration is applied. */ }
   const loginHref = "/api/member/line/start";
   const sourceNames: Record<string,string> = { legacy: "ยอดตั้งต้นเดิม", service: "เข้ารับบริการ", online_order: "ซื้อออนไลน์", other: "กิจกรรม/อื่น ๆ", manual: "ปรับโดยผู้ดูแล" };
   const typeNames: Record<string,string> = { opening: "ยอดตั้งต้น", earn: "ได้รับคะแนน", redeem: "ใช้/แลกคะแนน", reversal: "ปรับย้อนรายการ" };
@@ -85,15 +97,9 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
       </section>
     </div>
 
-    <section className="mt-8">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">MEMBER BENEFITS</p><h2 className="mt-1 text-xl font-bold text-[#172b3d]">สิทธิประโยชน์และบริการสมาชิก</h2></div><p className="text-xs text-slate-500">แสดงสถานะตามฟังก์ชันที่พร้อมใช้งานจริง</p></div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">★</span><h3 className="mt-2 font-bold">คะแนนสะสม</h3><p className="mt-2 text-sm leading-6 text-slate-600">{ledgerReady ? "ยอดจากรายการ ledger ที่บันทึกและตรวจสอบได้" : "ยอดจากฐานสมาชิกเดิม · รอเปิดบัญชีประวัติ ledger"}</p></article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">↻</span><h3 className="mt-2 font-bold">ประวัติคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">{ledgerReady ? "แสดงรายการเพิ่ม ใช้ และปรับย้อนล่าสุดในหน้าสมาชิก" : "ประวัติจะเริ่มตั้งแต่ติดตั้ง ledger; ไม่สามารถสร้างรายการย้อนหลังที่ไม่มีหลักฐานได้"}</p></article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🎁</span><h3 className="mt-2 font-bold">ของรางวัลและแลกคะแนน</h3><p className="mt-2 text-sm leading-6 text-slate-600">รอร้านยืนยันรายการรางวัล อัตราแลก และวิธีอนุมัติก่อนเปิดใช้</p></article>
-        <article className="rounded-xl border border-slate-200 bg-white p-5"><span className="text-2xl" aria-hidden="true">🚗</span><h3 className="mt-2 font-bold">รถและประวัติบริการ</h3><p className="mt-2 text-sm leading-6 text-slate-600">ข้อมูลรถและประวัติบริการยังไม่แสดงในหน้าสมาชิกนี้</p></article>
-      </div>
-    </section>
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-[.2em] text-[#a36d10]">SHOP &amp; TIREPOINT+</p><h2 className="mt-1 text-xl font-bold text-[#172b3d]">ซื้อออนไลน์และใช้คะแนนแลกรางวัล</h2><p className="mt-2 text-sm text-slate-600">เลือกสินค้าเข้าตะกร้าได้ คะแนนแลกได้ในบัญชีสมาชิกที่ยืนยัน LINE แล้ว</p></div><Link href="/shop" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#172b3d] px-5 py-3 text-sm font-semibold text-white">ไปเลือกซื้อสินค้า →</Link></div><MemberRewards rewards={rewards as Array<{id:number;title:string;description:string;points_cost:number}>} requests={redemptionRequests as Array<{request_code:string;reward_title:string;points_cost:number;status:string;created_at:string|Date}>} catalogReady={rewardsReady} enabled={process.env.LOYALTY_REDEMPTIONS_ENABLED === "true"} memberLoggedIn={!!member} /></section>
+
+    <section className="mt-8 grid gap-4 sm:grid-cols-3"><article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><p className="text-xs font-bold tracking-wider text-[#a16b0c]">คะแนนสะสม</p><h2 className="mt-2 text-lg font-bold">100–5,000 คะแนน</h2><p className="mt-2 text-sm leading-6 text-slate-600">รายการเพิ่มคะแนนเริ่มที่ 100 คะแนน ยอดสะสมใหม่สูงสุด 5,000 คะแนน</p></article><article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><p className="text-xs font-bold tracking-wider text-[#a16b0c]">แลกรางวัล</p><h2 className="mt-2 text-lg font-bold">100–2,500 คะแนน</h2><p className="mt-2 text-sm leading-6 text-slate-600">แต่ละรางวัลต้องกำหนดราคาในช่วงนี้ และให้ร้านอนุมัติรายการจริงก่อนแสดง</p></article><article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><p className="text-xs font-bold tracking-wider text-[#a16b0c]">ซื้อและรับบริการ</p><h2 className="mt-2 text-lg font-bold">เชื่อมด้วยเลขอ้างอิง</h2><p className="mt-2 text-sm leading-6 text-slate-600">คะแนนจากการซื้อหรือใบงานลงหลังตรวจสอบและชำระแล้ว ยังไม่คำนวณจากเงินบาทอัตโนมัติ</p></article></section>
 
     <aside className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950">
       <h2 className="font-bold">ก่อนเปิดสมัครและสะสมคะแนนจริง</h2>

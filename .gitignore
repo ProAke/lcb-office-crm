@@ -3,6 +3,7 @@
 *.zip
 *.sql
 *.sql.gz
+!web/migrations/005_loyalty_rewards.sql
 
 # ไฟล์รายงานที่สร้างใหม่ (ให้ commit เมื่อสรุปแล้วเท่านั้น)
 # docs/php-source-report.md
