@@ -5,7 +5,7 @@
 - `/shop` adds catalog products with valid public prices to a browser-local cart; cart is stored in that device/browser only.
 - `/cart` reloads current active products/prices from `tb_products`, gathers name, phone, pickup/delivery address when relevant, and an explicit purpose-limited data-use consent.
 - `POST /api/shop/orders` validates all fields and the consent server-side, locks active product rows, checks the quoted prices have not changed, then stores immutable price/name snapshots in `crm_web_orders` and `crm_web_order_items` in one transaction. A UUID idempotency key prevents duplicate orders on retries.
-- Admin-only `/shop-orders` reviews requests and can mark a request received, cancel it, or mark it fulfilled. Only the staff admin can read customer contact/address details.
+- Admin-only `/shop-orders` reviews requests and can mark a request received, cancel it, or mark it fulfilled. Only the staff admin can read customer contact/address details. It now shows the server feature-flag state separately from whether the database order table is readable, and distinguishes a missing table from other DB failures without exposing credentials.
 - The checkout is gated by `SHOP_ORDERS_ENABLED=true`; default is disabled. Database migration is manual, not run at boot/deploy.
 
 ## Not included / not claimed
