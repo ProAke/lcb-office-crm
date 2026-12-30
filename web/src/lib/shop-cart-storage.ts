@@ -18,10 +18,15 @@ export function readShopCart(): StoredCartLine[] {
   } catch { return []; }
 }
 
-export function writeShopCart(cart: StoredCartLine[]) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(SHOP_CART_KEY, JSON.stringify(cart));
-  window.dispatchEvent(new Event(SHOP_CART_EVENT));
+export function writeShopCart(cart: StoredCartLine[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(SHOP_CART_KEY, JSON.stringify(cart));
+    window.dispatchEvent(new Event(SHOP_CART_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function updateCartQuantity(cart: StoredCartLine[], id: number, quantity: number) {

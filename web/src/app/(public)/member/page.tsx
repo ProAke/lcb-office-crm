@@ -72,14 +72,14 @@ export default async function MemberPage({ searchParams }: MemberPageProps) {
     <div className="grid items-stretch gap-5 lg:grid-cols-2">
       <section id="register" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 font-bold text-emerald-700">01</span><div><p className="text-xs font-bold tracking-widest text-emerald-700">REGISTER</p><h2 className="text-xl font-bold text-[#172b3d]">ลงทะเบียนสมาชิก</h2></div></div>
-        <p className="mt-4 text-sm leading-7 text-slate-600">การสมัครจะเริ่มจากยืนยันบัญชี LINE แล้วจึงกรอกข้อมูลและให้ร้านตรวจสอบ เพื่อป้องกันบัญชีซ้ำหรือผูกข้อมูลผิดคน</p>
+        <p className="mt-4 text-sm leading-7 text-slate-600">ขณะนี้พนักงานร้านเป็นผู้สร้างสมาชิกผ่านระบบ Office เพื่อป้องกันข้อมูลซ้ำและตรวจสอบตัวตนก่อนผูกบัญชี LINE</p>
         <ol className="mt-5 space-y-3 text-sm text-slate-700">
-          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">1.</span><span>ยืนยันตัวตนด้วย LINE</span></li>
-          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">2.</span><span>กรอกข้อมูลสมาชิกที่จำเป็นและตรวจความถูกต้อง</span></li>
-          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">3.</span><span>อ่านเงื่อนไขและความเป็นส่วนตัวก่อนส่งคำขอ</span></li>
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">1.</span><span>ติดต่อร้านพร้อมชื่อและเบอร์โทรศัพท์</span></li>
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">2.</span><span>ให้พนักงานตรวจสอบและบันทึกสมาชิกในระบบ Office</span></li>
+          <li className="flex gap-3"><span className="font-bold text-[#a36d10]">3.</span><span>บัญชี LINE จะแสดงข้อมูลได้เมื่อร้านเชื่อมบัญชีหลังยืนยันตัวตนแล้ว</span></li>
         </ol>
-        {config ? <a href={loginHref} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#06a94d] px-5 py-3 text-sm font-bold text-white hover:bg-[#058c40] sm:w-auto">ยืนยันบัญชี LINE / ตรวจสอบสมาชิก</a> : <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">ระบบลงทะเบียนยังไม่พร้อมใช้งาน กรุณาติดต่อร้าน ขณะนี้ยังไม่ได้เปิดแบบฟอร์มบันทึกสมาชิกจริง</p>}
-        <div className="mt-5 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-600">หมายเหตุ: LINE Login ในขณะนี้ใช้ตรวจบัญชีสมาชิกที่เชื่อมไว้แล้วเท่านั้น ยังไม่สร้างสมาชิกใหม่หรือเชื่อมบัญชีด้วยเบอร์โทรอัตโนมัติ ร้านต้องอนุมัติกระบวนการสมัครและเอกสารนโยบายก่อนเปิดรับสมัคร</div>
+        <Link href="/contactus" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-[#172b3d] px-5 py-3 text-sm font-bold text-white hover:bg-[#27435a]">ติดต่อร้านเพื่อสมัครสมาชิก</Link>
+        <div className="mt-5 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-600">ระบบยังไม่สร้างสมาชิกใหม่หรือเชื่อมบัญชีด้วยเบอร์โทรอัตโนมัติบนหน้าเว็บ ขณะนี้พนักงานบันทึกสมาชิกในระบบ Office และยังไม่ได้เปิดแบบฟอร์มบันทึกสมาชิกจริงบนหน้าเว็บ ส่วน LINE Login ใช้ได้เฉพาะบัญชีที่ร้านเชื่อมไว้แล้วเท่านั้น</div>
         <div className="mt-4 flex gap-4 text-xs"><Link href="/privacy" className="text-[#87600f] underline">นโยบายความเป็นส่วนตัว</Link><Link href="/terms" className="text-[#87600f] underline">เงื่อนไขการใช้บริการ</Link></div>
       </section>
 
