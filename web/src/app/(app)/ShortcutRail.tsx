@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import { usePathname } from "next/navigation";
 const links = [
   { href: "/dashboard", label: "ภาพรวม", color: "#ed5c9b", icon: "M3 12h4l3-7 4 14 3-7h4" },
@@ -12,7 +13,7 @@ const links = [
 export default function ShortcutRail() {
   const path = usePathname();
   return <nav aria-label="ทางลัดหลัก" className="sticky top-0 hidden h-screen w-[74px] shrink-0 flex-col items-center gap-2 border-r border-[#e9ebf6] bg-white py-4 lg:flex">
-    <Link href="/dashboard" aria-label="LCB Office" className="mb-3 grid h-[42px] w-[42px] place-items-center rounded-xl bg-gradient-to-br from-[#8e7cf3] to-[#4a3fd1] text-xs font-bold text-white shadow-md">LCB</Link>
+    <Link href="/dashboard" aria-label="Cockpit — ศูนย์บริหารงานบริการ" className="mb-3 grid h-[42px] w-[42px] place-items-center overflow-hidden rounded-xl bg-white shadow-md"><BrandLogo className="h-8 w-10 sm:h-8 sm:w-10 object-left" /></Link>
     {links.map(item => <Link key={item.href} href={item.href} aria-current={path === item.href ? "page" : undefined} style={{color: item.color}} className={`flex h-12 w-14 flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-[#f3f4fb] ${path === item.href ? "bg-[#efedfd] font-semibold" : ""}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d={item.icon} /></svg><span className="text-[10px]">{item.label}</span></Link>)}
   </nav>;
 }
